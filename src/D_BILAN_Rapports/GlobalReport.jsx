@@ -1,3 +1,4 @@
+import { nodeName } from '../C_Components/nodeNames';
 import React, { useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
@@ -214,7 +215,7 @@ const GlobalReport = ({ nodes, edges = [], onClose }) => {
                       <div key={node.id} data-pdf-section style={styles.equipSection}>
                         <div data-pdf-separator style={styles.equipSeparator}>
                           <span style={styles.equipIndex}>{counter}</span>
-                          <span style={styles.equipLabel}>{node.data.label} ({node.id})</span>
+                          <span style={styles.equipLabel}>{nodeName(node.data.label)} ({node.id})</span>
                         </div>
                         <div data-pdf-blocks-parent>
                           <Component innerData={node.data.result || {}} label={node.data.label} inputData={node.data.inputData} />

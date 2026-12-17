@@ -20,6 +20,8 @@ import DataFlowDisplay from './C_Components/DataFlowDisplay';
 import DashboardWindow from './G_Graphiques/Dashboard/Dashboard';
 import GlobalReport from './D_BILAN_Rapports/GlobalReport';
 import OpexComparison from './C_Components/OpexComparison';
+import CustomNode from './C_Components/CustomNode';
+import { nodeName } from './C_Components/nodeNames';
 import { construireProjet, lireProjet, appliquerGlobaux } from './H_SaveAndLoad/projet';
 import { computeNode, defaultParams } from './A_Transverse_fonction/digbil/nodeModels';
 import { upResultsOf } from './A_Transverse_fonction/digbil/result';
@@ -125,6 +127,13 @@ function Flow() {
       );
     }
   }, [showDataFlowDisplay, setNodes]);
+
+  const nodeTypes = useMemo(() => ({ sludge: CustomNode }), []);
+  // Nodes affichés : type personnalisé (nom traduit, nom de ligne au-dessus du premier node de la ligne)
+  const displayNodes = useMemo(
+    () => nodes.map((n) => ({ ...n, type: 'sludge', data: { ...n.data, langue: currentLanguage } })),
+    [nodes, currentLanguage]
+  );
 
   const onNodeClick = useCallback((event, node) => {
     setSelectedNode(node);
@@ -310,7 +319,7 @@ function Flow() {
       <Component
         key={selectedNode.id}
         nodeId={selectedNode.id}
-        title={selectedNode.data.label}
+        title={nodeName(selectedNode.data.label, currentLanguage)}
         nodeData={selectedNodeData}
         onSendData={onSendData}
         onGoBack={() => setSelectedNode(null)}
@@ -463,7 +472,8 @@ function Flow() {
         </div>
 
         <ReactFlow
-          nodes={nodes}
+          nodes={displayNodes}
+          nodeTypes={nodeTypes}
           edges={edges}
           onNodeClick={isEraserActive ? undefined : onNodeClick}
           onNodesChange={onNodesChange}
@@ -554,7 +564,7 @@ function Flow() {
                   {lines.map((line) => (
                     <div key={line.nameNode.id} style={{ border: '1px solid #c8e6c9', borderRadius: '6px', padding: '10px 14px' }}>
                       <div style={{ fontSize: '11px', color: '#888', marginBottom: '4px' }}>
-                        Ligne {line.index} — {line.nodes.map((n) => n.data.label).join(' → ')}
+                        Ligne {line.index} — {line.nodes.map((n) => nodeName(n.data.label, currentLanguage)).join(' → ')}
                       </div>
                       <input
                         type="text"

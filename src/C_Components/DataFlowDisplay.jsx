@@ -3,6 +3,7 @@
 // de chaque node calculé, une colonne par node, regroupées par ligne de process.
 import React, { useMemo } from 'react';
 import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
+import { nodeName } from './nodeNames';
 import { MATRIX_ROWS, matrixColumns } from '../A_Transverse_fonction/digbil/matrix';
 
 const fmtVal = (v) => {
@@ -15,8 +16,8 @@ const cell = { padding: '4px 8px', border: '1px solid #ddd', fontSize: 12 };
 const stickyNo = { ...cell, position: 'sticky', left: 0, background: '#f4f4f4', zIndex: 1, textAlign: 'right', fontWeight: 'bold', minWidth: 30 };
 const stickyName = { ...cell, position: 'sticky', left: 40, background: '#f8f8f8', zIndex: 1, whiteSpace: 'nowrap' };
 
-const DataFlowDisplay = ({ nodes, edges = [], onClose }) => {
-  const groups = useMemo(() => matrixColumns(buildLines(nodes, edges), lineLabel), [nodes, edges]);
+const DataFlowDisplay = ({ nodes, edges = [], onClose, currentLanguage }) => {
+  const groups = useMemo(() => matrixColumns(buildLines(nodes, edges), lineLabel, (l) => nodeName(l, currentLanguage)), [nodes, edges, currentLanguage]);
   const cols = groups.flatMap((g) => g.cols);
 
   return (

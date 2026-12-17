@@ -84,13 +84,13 @@ const STREAM_LABELS = { centrat: 'centrat', entree: 'entrée digesteur' };
  * (centrat, entrée du digesteur). Regroupées par ligne de process.
  * @param lines résultat de buildLines
  */
-export function matrixColumns(lines, lineLabel) {
+export function matrixColumns(lines, lineLabel, nameOf = (l) => l) {
   return lines.map((line) => {
     const cols = [];
     line.nodes.forEach((n) => {
       const r = n.data?.result;
       if (!r || String(r.producer) !== String(n.id) || !r.state) return;
-      const base = `${n.data.label} (${n.id})`;
+      const base = `${nameOf(n.data.label)} (${n.id})`;
       const main = matrixOf(r.state);
       if (main) cols.push({ id: n.id, title: base, values: main });
       Object.entries(r.streams || {}).forEach(([k, st]) => {

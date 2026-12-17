@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 // Tableau comparatif des OPEX, une colonne par ligne de process (+ total).
+import { nodeName } from './nodeNames';
 import React, { useMemo } from 'react';
 import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
 import { CATS, getPrices, opexLine, sumOpex } from '../A_Transverse_fonction/digbil/opex';
@@ -7,7 +8,7 @@ import { fmt, styles as S } from './SludgeCommon';
 
 const th = { textAlign: 'right', padding: '5px 10px', background: '#e8f5e9', fontSize: 12, borderBottom: '1px solid #c8e6c9' };
 const td = { textAlign: 'right', padding: '3px 10px', fontSize: 12, borderBottom: '1px solid #eee' };
-export const lineChain = (line) => line.nodes.map((n) => n.data?.label).join(' → ');
+export const lineChain = (line) => line.nodes.map((n) => nodeName(n.data?.label)).join(' → ');
 
 /** Noms de ligne saisis, clés = id du premier nœud de la ligne. */
 export const OpexComparisonTable = ({ nodes, edges }) => {
