@@ -2,15 +2,14 @@ import React, { useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import SludgeReport from './SludgeReport';
-import { buildLines } from '../A_Transverse_fonction/digbil/lines';
-import { OpexComparisonTable, lineChain, useLineNames } from '../C_Components/OpexComparison';
+import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
+import { OpexComparisonTable, lineChain } from '../C_Components/OpexComparison';
 
 const REPORT_LABELS = ['BOUE', 'EPAISSISSEMENT', 'MELANGE', 'BIOTHELYS', 'EXELYS', 'DIGESTION_MESO', 'DIGESTION_THERMO', 'DESHYDRATATION'];
 const REPORT_MAP = Object.fromEntries(REPORT_LABELS.map((l) => [l, SludgeReport]));
 const EQUIPMENT_ORDER = REPORT_LABELS;
 
 const GlobalReport = ({ nodes, edges = [], onClose }) => {
-  const [lineNames] = useLineNames();
   const reportRef = useRef();
   const [generating, setGenerating] = useState(false);
 
@@ -195,7 +194,7 @@ const GlobalReport = ({ nodes, edges = [], onClose }) => {
                   <h3 style={styles.coverEquipTitle}>Équipements inclus :</h3>
                   {lines.map((l) => (
                     <div key={l.key} style={styles.coverEquipItem}>
-                      ▸ <b>{lineNames[l.key] || `Ligne ${l.index}`}</b> : {lineChain(l)}
+                      ▸ <b>{lineLabel(l)}</b> : {lineChain(l)}
                     </div>
                   ))}
                 </div>
@@ -205,7 +204,7 @@ const GlobalReport = ({ nodes, edges = [], onClose }) => {
               {lines.map((l) => (
                 <React.Fragment key={l.key}>
                   <div data-pdf-section style={{ ...styles.equipSeparator, background: '#1a3a6b', padding: '18px 20px' }}>
-                    <span style={{ ...styles.equipLabel, color: '#fff', fontSize: 20 }}>{lineNames[l.key] || `Ligne ${l.index}`}</span>
+                    <span style={{ ...styles.equipLabel, color: '#fff', fontSize: 20 }}>{lineLabel(l)}</span>
                     <span style={{ color: '#adc8f0', fontSize: 12 }}>{lineChain(l)}</span>
                   </div>
                   {l.reports.map((node) => {
@@ -229,7 +228,7 @@ const GlobalReport = ({ nodes, edges = [], onClose }) => {
               {/* Synthèse OPEX comparée par ligne */}
               <div data-pdf-section style={{ ...styles.opexSection, padding: 20 }}>
                 <h2 style={{ margin: '0 0 12px 0', color: '#1a3a6b' }}>Synthèse OPEX comparée par ligne</h2>
-                <OpexComparisonTable nodes={nodes} edges={edges} names={lineNames} />
+                <OpexComparisonTable nodes={nodes} edges={edges} />
               </div>
 
             </div>

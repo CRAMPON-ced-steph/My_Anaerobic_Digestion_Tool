@@ -37,7 +37,7 @@ Chaque page lit le résultat amont via `getUpstream(nodeData, nodeId)` (`C_Compo
 - **Pages** : onglets Design / OPEX / Rapport (`NodeShell` + `extraTabs`, `C_Components/nodeTabs.jsx`). Paramètres OPEX d'un node dans `inputData.opex`. Un nouveau node : l'ajouter à `NODE_LABELS`, `NODE_DEFAULTS`, `computeNode`, `OPEX_PARAMS`/`opexNode`, `componentMap`, `NODE_COLORS`, sidebar (10 langues) et `REPORT_LABELS`.
 - **OPEX** : en €/j. Prix unitaires dans localStorage `dig_opex_prices` (fenêtre « 💶 Prix OPEX »). Postes : électricité, chaleur du digesteur, vapeur d'hydrolyse, polymère, FeCl3, eau de dilution, évacuation du gâteau ; recette = CH4 produit. Valeurs par défaut = hypothèses d'ordre de grandeur, à valider.
 - **Calc. All** (`handleCalcAll`, Main_FLOW) : calcule tous les nodes dans l'ordre topologique avec `inputData` ou les défauts, sans les ouvrir ; un node en boucle ou sans amont calculé est signalé dans le bandeau.
-- **« 📊 OPEX par ligne »** (`OpexComparison.jsx`) : une colonne par ligne (+ total), noms de ligne modifiables (localStorage `dig_line_names`). Le rapport global (`GlobalReport.jsx`) regroupe les rapports par ligne et finit par ce tableau.
+- **« 📊 OPEX par ligne »** (`OpexComparison.jsx`) : une colonne par ligne (+ total), noms de ligne = `data.lineName`. Le rapport global (`GlobalReport.jsx`) regroupe les rapports par ligne et finit par ce tableau.
 
 ## Équipements et OPEX détaillé (2026-12-17, d'après le dépôt My_wwtp_simulator)
 
@@ -46,9 +46,14 @@ Chaque page lit le résultat amont via `getUpstream(nodeData, nodeId)` (`C_Compo
 - **Digesteurs** : agitation (biogaz 1,25 Nm³/h/m² × (H+2) mCE × 4 Wh/Nm³·mCE, mécanique 7 W/m³, recirculation de boue), pertes de l'enceinte (kWh/m³/j selon climat × isolation, wwtp), chauffage des boues, valorisation du biogaz (cogénération 0,38 él. + 0,45 th., chaudière 0,9, injection au prix CH4, torchère) avec chaleur valorisée plafonnée au besoin. Recettes détaillées dans `recetteLignes`.
 - Les anciens paramètres `W_m3` et `kWh_m3` des projets enregistrés sont ignorés.
 
+## Lignes : placement et noms (2026-12-17, comme My_Incineration_Tool)
+
+- Un node `BOUE` ajouté démarre une nouvelle ligne **sous** les nodes existants (x = 0, y = max y + 100) ; les autres nodes se placent à droite du dernier node ajouté.
+- Nom d'une ligne = `data.lineName` de son premier node source (bouton « 🏷 Line Name » de `Main_FLOW`), lu par `buildLines` (`line.name`, `lineLabel(line)`). Enregistré avec les nodes dans le projet ; utilisé par le tableau OPEX par ligne et par le rapport global (couverture, bandeaux, synthèse). Les anciens fichiers avec `nomsLignes` sont migrés au chargement ; `dig_line_names` n'est plus utilisé.
+
 ## Projet : sauvegarde / chargement (2026-12-17)
 
-- `src/H_SaveAndLoad/projet.js` : fichier JSON `{format:'MADT-project', version:2, nodes, edges, currentLanguage, prix, nomsLignes}`. Les saisies d'un node sont dans `data.inputData`, son résultat dans `data.result` (enregistrés avec le node) ; `prix` = `dig_opex_prices`, `nomsLignes` = `dig_line_names`.
+- `src/H_SaveAndLoad/projet.js` : fichier JSON `{format:'MADT-project', version:2, nodes, edges, currentLanguage, prix}`. Les saisies d'un node sont dans `data.inputData`, son résultat dans `data.result` (enregistrés avec le node) ; `prix` = `dig_opex_prices`.
 - `lireProjet` valide (liste de nodes, ids uniques, liens vers des nodes existants) et accepte les anciens fichiers (sans `format`). Chargement : prix et noms de ligne du fichier remplacent ceux du poste, aucun node n'est ouvert. Une saisie n'est enregistrée dans le node qu'au « Retour au schéma » de sa page.
 
 ## Architecture Overview

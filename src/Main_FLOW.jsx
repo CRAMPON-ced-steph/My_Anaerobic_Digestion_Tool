@@ -24,7 +24,7 @@ import { construireProjet, lireProjet, appliquerGlobaux } from './H_SaveAndLoad/
 import OpexPrices from './C_Components/OpexPrices';
 import { computeNode, defaultParams } from './A_Transverse_fonction/digbil/nodeModels';
 import { upResultsOf } from './A_Transverse_fonction/digbil/result';
-import { topoOrder } from './A_Transverse_fonction/digbil/lines';
+import { topoOrder, buildLines } from './A_Transverse_fonction/digbil/lines';
 const initialNodes = [];
 const initialEdges = [];
 
@@ -175,7 +175,10 @@ function Flow() {
       const newNode = {
         id: `${Math.max(0, ...nodes.map((n) => Number(n.id) || 0)) + 1}`,
         data: { label },
-        position: { x: headNode ? headNode.position.x + 200 : 0, y: 100 },
+        // Nouvelle ligne (node BOUE) : sous les lignes existantes ; sinon à droite du dernier node ajouté
+        position: (!headNode || label === 'BOUE' || !nodes.some((n) => n.id === headNode.id))
+          ? { x: 0, y: nodes.reduce((max, n) => Math.max(max, n.position.y), -100) + 100 }
+          : { x: headNode.position.x + 200, y: headNode.position.y },
         sourcePosition: 'right',
         targetPosition: 'left',
         type: label === 'DESHYDRATATION' ? 'output' : label === 'BOUE' ? 'input' : undefined,
@@ -183,7 +186,7 @@ function Flow() {
       };
       setNodes((prevNodes) => [...prevNodes, newNode]);
 
-      if (headNode && label !== 'BOUE') {
+      if (headNode && label !== 'BOUE' && nodes.some((n) => n.id === headNode.id)) {
         setEdges((prevEdges) => [
           ...prevEdges,
           {
@@ -261,6 +264,7 @@ function Flow() {
   }, [selectedNode, nodes, edges]);
 
   const [showOpexCmp, setShowOpexCmp] = useState(false);
+  const [showLineNameModal, setShowLineNameModal] = useState(false);
   const [showPrices, setShowPrices] = useState(false);
   const [calcStatus, setCalcStatus] = useState(null);
 
@@ -489,6 +493,7 @@ function Flow() {
               🧹 Erase
             </button>
             <button className="fit-btn" onClick={handleCalcAll} title="Calculer tous les nodes, des boues d'entrée à la déshydratation">⚙ Calc. All</button>
+            <button className="fit-btn" onClick={() => setShowLineNameModal(true)} title="Nommer les lignes de process">🏷 Line Name</button>
             <button className="fit-btn" onClick={() => setShowOpexCmp(true)}>📊 OPEX par ligne</button>
             <button className="fit-btn" onClick={() => setShowPrices(true)}>💶 Prix OPEX</button>
             <FitViewButton />
@@ -536,6 +541,50 @@ function Flow() {
           currentLanguage={currentLanguage}
         />
       )}
+
+      {/* Modal Line Name */}
+      {showLineNameModal && (() => {
+        const lines = buildLines(nodes, edges);
+        return (
+          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
+            <div style={{ background: 'white', borderRadius: '8px', padding: '28px 32px', boxShadow: '0 8px 32px rgba(0,0,0,0.2)', minWidth: '380px', maxWidth: '560px' }}>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', color: '#1b5e20' }}>Nommer les lignes de process</h3>
+              {lines.length === 0 ? (
+                <p style={{ color: '#888', fontSize: '13px' }}>Aucune ligne détectée. Ajoutez un node « Boue » pour créer une ligne.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {lines.map((line) => (
+                    <div key={line.nameNode.id} style={{ border: '1px solid #c8e6c9', borderRadius: '6px', padding: '10px 14px' }}>
+                      <div style={{ fontSize: '11px', color: '#888', marginBottom: '4px' }}>
+                        Ligne {line.index} — {line.nodes.map((n) => n.data.label).join(' → ')}
+                      </div>
+                      <input
+                        type="text"
+                        defaultValue={line.name}
+                        placeholder={`Nom ligne ${line.index}`}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim();
+                          setNodes((nds) => nds.map((n) => {
+                            if (n.id === line.nameNode.id) return { ...n, data: { ...n.data, lineName: val || undefined } };
+                            // un ancien nom porté par un autre node de la ligne ne doit pas masquer le nouveau
+                            if (line.nodes.some((m) => m.id === n.id) && n.data?.lineName) return { ...n, data: { ...n.data, lineName: undefined } };
+                            return n;
+                          }));
+                        }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                        style={{ width: '100%', boxSizing: 'border-box', padding: '6px 10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '13px' }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
+                <button onClick={() => setShowLineNameModal(false)} style={{ padding: '7px 20px', border: 'none', borderRadius: '4px', background: '#2e7d32', color: 'white', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}>Fermer</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {showOpexCmp && <OpexComparison nodes={nodes} edges={edges} onClose={() => setShowOpexCmp(false)} />}
       {showPrices && <OpexPrices onClose={() => setShowPrices(false)} />}

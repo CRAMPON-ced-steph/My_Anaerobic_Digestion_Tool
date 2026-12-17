@@ -1,21 +1,21 @@
+import { buildLines } from '../A_Transverse_fonction/digbil/lines.js';
+
 // Fichier projet My_Anaerobic_Digestion_tool (JSON).
 // Contenu : schéma (nodes + liens), saisies et résultats de chaque node (data.inputData / data.result),
 // noms de ligne et prix OPEX. Fonctions pures, sauf lireGlobaux / appliquerGlobaux (localStorage).
 export const FORMAT = 'MADT-project';
 export const VERSION = 2;
 const KEY_PRIX = 'dig_opex_prices';
-const KEY_LIGNES = 'dig_line_names';
 
 const lireJson = (k) => {
   try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; }
 };
 
-export const lireGlobaux = () => ({ prix: lireJson(KEY_PRIX) || {}, nomsLignes: lireJson(KEY_LIGNES) || {} });
+export const lireGlobaux = () => ({ prix: lireJson(KEY_PRIX) || {} });
 
-export const appliquerGlobaux = ({ prix, nomsLignes }) => {
+export const appliquerGlobaux = ({ prix }) => {
   const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage plein */ } };
   if (prix && typeof prix === 'object') ecrire(KEY_PRIX, prix);
-  if (nomsLignes && typeof nomsLignes === 'object') ecrire(KEY_LIGNES, nomsLignes);
 };
 
 // Les résultats mémorisés peuvent contenir des fonctions ou des références circulaires : JSON.stringify les écarte.
@@ -55,9 +55,19 @@ export const lireProjet = (texte) => {
     if (!ids.has(s) || !ids.has(t) || s === t) { avertissements.push(`lien ${s}→${t} ignoré (node absent)`); continue; }
     edges.push({ ...e, source: s, target: t });
   }
+  // Projets d'avant : noms de ligne enregistrés à part (nomsLignes, par numéro de ligne) → data.lineName du premier node
+  if (brut.nomsLignes && typeof brut.nomsLignes === 'object') {
+    buildLines(nodes, edges).forEach((l) => {
+      const nom = brut.nomsLignes[l.key];
+      if (nom && !l.name && l.nameNode) {
+        const i = nodes.findIndex((n) => n.id === l.nameNode.id);
+        nodes[i] = { ...nodes[i], data: { ...nodes[i].data, lineName: nom } };
+      }
+    });
+  }
   return {
     ok: true,
     avertissements,
-    projet: { nodes, edges, currentLanguage: brut.currentLanguage, prix: brut.prix, nomsLignes: brut.nomsLignes, version: brut.version || 1 },
+    projet: { nodes, edges, currentLanguage: brut.currentLanguage, prix: brut.prix, version: brut.version || 1 },
   };
 };

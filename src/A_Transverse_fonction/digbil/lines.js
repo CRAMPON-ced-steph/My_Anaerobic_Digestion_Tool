@@ -35,8 +35,13 @@ export function buildLines(nodes, edges) {
     const ids = new Set(sorted.map((n) => n.id));
     const sources = sorted.filter((n) => !edges.some((e) => e.target === n.id && ids.has(e.source)));
     const key = String(Math.min(...sorted.map((n) => Number(n.id) || 0)));
-    return { key, nodes: sorted, sources };
+    // nom de la ligne : data.lineName du premier node (source) qui en porte un ; `nameNode` = node qui le reçoit
+    const named = sources.find((n) => n.data?.lineName) || sorted.find((n) => n.data?.lineName);
+    return { key, nodes: sorted, sources, name: named?.data?.lineName || '', nameNode: sources[0] || sorted[0] };
   });
   lines.sort((a, b) => Number(a.key) - Number(b.key));
   return lines.map((l, i) => ({ ...l, index: i + 1 }));
 }
+
+/** Libellé d'une ligne : son nom, sinon « Ligne n ». */
+export const lineLabel = (line) => line.name || `Ligne ${line.index}`;

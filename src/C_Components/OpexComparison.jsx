@@ -1,34 +1,21 @@
 /* eslint-disable react/prop-types */
 // Tableau comparatif des OPEX, une colonne par ligne de process (+ total).
-import React, { useMemo, useState } from 'react';
-import { buildLines } from '../A_Transverse_fonction/digbil/lines';
+import React, { useMemo } from 'react';
+import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
 import { CATS, getPrices, opexLine, sumOpex } from '../A_Transverse_fonction/digbil/opex';
 import { fmt, styles as S } from './SludgeCommon';
 
 const th = { textAlign: 'right', padding: '5px 10px', background: '#e8f5e9', fontSize: 12, borderBottom: '1px solid #c8e6c9' };
 const td = { textAlign: 'right', padding: '3px 10px', fontSize: 12, borderBottom: '1px solid #eee' };
-const NAMES_KEY = 'dig_line_names';
-const loadNames = () => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } };
-
 export const lineChain = (line) => line.nodes.map((n) => n.data?.label).join(' → ');
 
 /** Noms de ligne saisis, clés = id du premier nœud de la ligne. */
-export const useLineNames = () => {
-  const [names, setNames] = useState(loadNames);
-  const rename = (key, v) => {
-    const next = { ...names, [key]: v };
-    setNames(next);
-    try { localStorage.setItem(NAMES_KEY, JSON.stringify(next)); } catch { /* stockage indisponible */ }
-  };
-  return [names, rename];
-};
-
-export const OpexComparisonTable = ({ nodes, edges, names = {}, onRename }) => {
+export const OpexComparisonTable = ({ nodes, edges }) => {
   const prices = getPrices();
   const lines = useMemo(() => buildLines(nodes, edges), [nodes, edges]);
   const res = lines.map((l) => opexLine(l, prices));
   const tot = sumOpex(res);
-  const cols = [...lines.map((l, i) => ({ key: l.key, name: names[l.key] || `Ligne ${l.index}`, o: res[i], line: l })), ...(lines.length > 1 ? [{ key: 'tot', name: 'Total', o: tot }] : [])];
+  const cols = [...lines.map((l, i) => ({ key: l.key, name: lineLabel(l), o: res[i], line: l })), ...(lines.length > 1 ? [{ key: 'tot', name: 'Total', o: tot }] : [])];
   const rows = [
     ...CATS.map(([k, lab]) => [lab, (o) => o.parCat[k] || 0, 0]),
     ['Coût d\'exploitation', (o) => o.cout, 1],
@@ -50,7 +37,7 @@ export const OpexComparisonTable = ({ nodes, edges, names = {}, onRename }) => {
             <th style={{ ...th, textAlign: 'left' }}>€/j sauf indication</th>
             {cols.map((c) => (
               <th key={c.key} style={{ ...th, minWidth: 150 }}>
-                {onRename && c.line ? <input style={{ ...S.inp, width: 130, textAlign: 'right', fontWeight: 'bold' }} value={c.name} onChange={(e) => onRename(c.key, e.target.value)} /> : c.name}
+                {c.name}
               </th>
             ))}
           </tr>
@@ -80,15 +67,14 @@ export const OpexComparisonTable = ({ nodes, edges, names = {}, onRename }) => {
 };
 
 const OpexComparison = ({ nodes, edges, onClose }) => {
-  const [names, rename] = useLineNames();
   return (
     <div style={{ ...S.overlay, zIndex: 2100 }}>
       <div style={{ ...S.modal, maxWidth: 1200 }}>
         <div style={S.head}><b>📊 OPEX comparé par ligne</b><button style={{ ...S.btn, background: '#c62828', color: '#fff' }} onClick={onClose}>✕</button></div>
         <div style={S.body}>
-          <OpexComparisonTable nodes={nodes} edges={edges} names={names} onRename={rename} />
+          <OpexComparisonTable nodes={nodes} edges={edges} />
           <div style={{ fontSize: 11, color: '#666', marginTop: 10 }}>
-            Une ligne = un ensemble de nodes reliés. Lancer « ⚙ Calc. All » pour recalculer toutes les lignes avant de comparer ; les prix se règlent dans « 💶 Prix OPEX ».
+            Une ligne = un ensemble de nodes reliés ; son nom se règle avec le bouton « 🏷 Line Name ». Lancer « ⚙ Calc. All » pour recalculer toutes les lignes avant de comparer ; les prix se règlent dans « 💶 Prix OPEX ».
           </div>
         </div>
       </div>
