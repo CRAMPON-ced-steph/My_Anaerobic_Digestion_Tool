@@ -1,15 +1,16 @@
 /* eslint-disable react/prop-types */
-// Rapport générique d'un node de digestion anaérobie (une section du rapport global).
+// Rapport d'un node de digestion anaérobie : bilan matière, indicateurs et OPEX (une section du rapport global).
 import React from 'react';
 import { StreamsTable, KPI } from '../C_Components/SludgeCommon';
+import { OpexBlock } from '../C_Components/OpexTab';
 
 const TITLES = {
-  BOUE: 'Boues d\'entrée (mélange)', EPAISSISSEMENT: 'Épaississement', BIOTHELYS: 'Hydrolyse thermique Biothelys',
+  BOUE: 'Boues d\'entrée (mélange)', EPAISSISSEMENT: 'Épaississement', MELANGE: 'Mélange de flux', BIOTHELYS: 'Hydrolyse thermique Biothelys',
   EXELYS: 'Hydrolyse thermique Exelys', DIGESTION_MESO: 'Digestion mésophile', DIGESTION_THERMO: 'Digestion thermophile',
   DESHYDRATATION: 'Déshydratation',
 };
 
-const SludgeReport = ({ innerData, label }) => {
+const SludgeReport = ({ innerData, label, inputData }) => {
   if (!innerData?.state) return <div style={{ padding: 20 }}>Aucun résultat pour ce node.</div>;
   const streams = [{ name: TITLES[label] || label, state: innerData.state }];
   Object.entries(innerData.streams || {}).forEach(([k, s]) => streams.push({ name: k, state: s }));
@@ -21,8 +22,14 @@ const SludgeReport = ({ innerData, label }) => {
   if (d.Masse_vapeur_t_j !== undefined) kpis.push(['Vapeur', d.Masse_vapeur_t_j, 't/j']);
   return (
     <div style={{ padding: 20 }}>
-      {kpis.length > 0 && <KPI items={kpis} />}
-      <StreamsTable streams={streams} />
+      <div>
+        {kpis.length > 0 && <KPI items={kpis} />}
+        <StreamsTable streams={streams} />
+      </div>
+      <div style={{ marginTop: 16 }}>
+        <h4 style={{ margin: '0 0 8px 0', color: '#1b5e20' }}>OPEX</h4>
+        <OpexBlock label={label} result={innerData} userParams={inputData?.opex} />
+      </div>
     </div>
   );
 };

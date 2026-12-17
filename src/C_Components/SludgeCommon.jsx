@@ -12,29 +12,7 @@ export const fmt = (v, d = 1) => {
   return v.toLocaleString('fr-FR', { maximumFractionDigits: dec, minimumFractionDigits: 0 });
 };
 
-/** Retourne le résultat amont (et non le résultat propre du node, qui écrase nodeData.result). */
-export function getUpstream(nodeData, nodeId) {
-  const r = nodeData?.result;
-  if (!r) return null;
-  if (r.producer && String(r.producer) === String(nodeId)) return r.upstream || null;
-  return r;
-}
-
-/** Construit le résultat transmis au node aval. `upstream` est conservé pour pouvoir recalculer. */
-export function buildResult({ nodeId, label, upstream, state, extra = {} }) {
-  return {
-    kind: 'sludge',
-    producer: nodeId,
-    stage: label,
-    upstream: upstream ? { ...upstream, upstream: undefined } : null,
-    state,
-    Pfrac: upstream?.Pfrac,
-    typeWeights: upstream?.typeWeights,
-    hydrolysed: upstream?.hydrolysed || false,
-    steam_m3_j: upstream?.steam_m3_j || 0,
-    ...extra,
-  };
-}
+export { getUpstream, getUpstreams, buildResult } from '../A_Transverse_fonction/digbil/result';
 
 const S = {
   overlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1500, display: 'flex', justifyContent: 'center', alignItems: 'stretch', padding: 16 },
@@ -52,30 +30,43 @@ const S = {
 };
 export const styles = S;
 
-export const NodeShell = ({ title, subtitle, onSend, onGoBack, canSend = true, children }) => (
-  <div style={S.overlay}>
-    <div style={S.modal}>
-      <div style={S.head}>
-        <div>
-          <div style={{ fontSize: 18, fontWeight: 'bold' }}>{title}</div>
-          {subtitle && <div style={{ fontSize: 12, opacity: 0.85 }}>{subtitle}</div>}
+export const NodeShell = ({ title, subtitle, onSend, onGoBack, canSend = true, extraTabs, children }) => {
+  const [tab, setTab] = React.useState('Design');
+  const names = ['Design', ...Object.keys(extraTabs || {})];
+  const tabBtn = (n) => ({
+    ...S.btn, borderRadius: '4px 4px 0 0', background: tab === n ? '#fafafa' : 'rgba(255,255,255,0.18)',
+    color: tab === n ? '#1b5e20' : '#fff', padding: '6px 16px',
+  });
+  return (
+    <div style={S.overlay}>
+      <div style={S.modal}>
+        <div style={{ ...S.head, paddingBottom: names.length > 1 ? 0 : 12, flexWrap: 'wrap' }}>
+          <div style={{ paddingBottom: names.length > 1 ? 8 : 0 }}>
+            <div style={{ fontSize: 18, fontWeight: 'bold' }}>{title}</div>
+            {subtitle && <div style={{ fontSize: 12, opacity: 0.85 }}>{subtitle}</div>}
+          </div>
+          <button style={{ ...S.btn, background: '#c62828', color: '#fff', marginBottom: names.length > 1 ? 8 : 0 }} onClick={onGoBack}>✕</button>
+          {names.length > 1 && (
+            <div style={{ display: 'flex', gap: 4, width: '100%' }}>
+              {names.map((n) => <button key={n} style={tabBtn(n)} onClick={() => setTab(n)}>{n}</button>)}
+            </div>
+          )}
         </div>
-        <button style={{ ...S.btn, background: '#c62828', color: '#fff' }} onClick={onGoBack}>✕</button>
-      </div>
-      <div style={S.body}>{children}</div>
-      <div style={S.foot}>
-        <button style={{ ...S.btn, background: '#eee' }} onClick={onGoBack}>Annuler</button>
-        <button
-          style={{ ...S.btn, background: canSend ? '#2e7d32' : '#9e9e9e', color: '#fff' }}
-          disabled={!canSend}
-          onClick={() => { onSend(); onGoBack(); }}
-        >
-          ✔ Valider et retourner au flow
-        </button>
+        <div style={S.body}>{tab === 'Design' ? children : extraTabs?.[tab]}</div>
+        <div style={S.foot}>
+          <button style={{ ...S.btn, background: '#eee' }} onClick={onGoBack}>Annuler</button>
+          <button
+            style={{ ...S.btn, background: canSend ? '#2e7d32' : '#9e9e9e', color: '#fff' }}
+            disabled={!canSend}
+            onClick={() => { onSend(); onGoBack(); }}
+          >
+            ✔ Valider et retourner au flow
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const Card = ({ title, children }) => (
   <div style={S.card}>

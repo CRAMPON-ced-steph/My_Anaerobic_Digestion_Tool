@@ -1,41 +1,25 @@
 /* eslint-disable react/prop-types */
 // Node BIOTHELYS — hydrolyse thermique batch (BilanReacteurBioThelys + Hydrolyse.cls).
 import React, { useMemo } from 'react';
-import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, buildResult, getUpstream, useParams } from '../../C_Components/SludgeCommon';
-import { runBioThelys } from '../../A_Transverse_fonction/digbil/reactors';
-import { hydrolyse, weightedVeri } from '../../A_Transverse_fonction/digbil/hydrolysis';
+import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, getUpstream, useParams } from '../../C_Components/SludgeCommon';
+import { computeNode, NODE_DEFAULTS } from '../../A_Transverse_fonction/digbil/nodeModels';
+import { makeTabs } from '../../C_Components/nodeTabs';
 
 const PHASES = ['Remplissage', 'Flash donneur', 'Vapeur vive', 'Réaction', 'Flash receveur', 'Vidange', 'Attente'];
-const DEFAULTS = {
-  autoSize: true, NbLigne: 3, NbReacteur: 3, DureeCycle: 22, DiamInt: 1350, TboueInit: 12, TboueFinal: 165,
-  Tvapeur: 190, pertes: 5, talon: 10, depressurisation: false, phases: [15, 20, 55, 35, 20, 15, 5],
-};
+const DEFAULTS = NODE_DEFAULTS.BIOTHELYS;
 
 const BIOTHELYSMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
   const [p, set, setP] = useParams(nodeData, DEFAULTS);
 
-  const calc = useMemo(() => {
-    if (!up?.state) return null;
-    let reactor = null;
-    try {
-      reactor = runBioThelys(up.state, { ...p, pertes: p.pertes / 100, talon: p.talon / 100 });
-    } catch { reactor = null; }
-    return { reactor, h: hydrolyse(up.state, weightedVeri(up.typeWeights)) };
-  }, [up, p]);
-
-  const send = () => onSendData({
-    result: buildResult({
-      nodeId, label: 'BIOTHELYS', upstream: up, state: calc.h,
-      extra: { hydrolysed: true, steam_m3_j: calc.reactor.Masse_vapeur_t_j, details: calc.reactor },
-    }),
-    inputData: p,
-  });
-  const r = calc?.reactor;
+  const out = useMemo(() => computeNode('BIOTHELYS', nodeId, p, up ? [up] : []), [up, p, nodeId]);
+  const calc = out.view.h ? out.view : null;
+  const send = () => onSendData({ result: out.result, inputData: p });
+  const r = out.ok ? out.view.reactor : null;
   const setPhase = (i) => (v) => setP((prev) => ({ ...prev, phases: prev.phases.map((x, k) => (k === i ? v : x)) }));
 
   return (
-    <NodeShell title={`${title} — Biothelys`} subtitle="Hydrolyse thermique, réacteurs batch" onSend={send} onGoBack={onGoBack} canSend={!!r}>
+    <NodeShell title={`${title} — Biothelys`} subtitle="Hydrolyse thermique, réacteurs batch" onSend={send} onGoBack={onGoBack} canSend={!!r} extraTabs={r ? makeTabs('BIOTHELYS', out.result, p, setP) : undefined}>
       {!up?.state && <Warn>Aucune boue en entrée : connecter ce node à un node amont (épaississement) puis le recalculer.</Warn>}
       <Card title="Paramètres">
         <Grid>

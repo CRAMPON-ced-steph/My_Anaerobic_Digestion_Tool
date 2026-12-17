@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {ReactFlow, Controls, Background, Panel, useNodesState, useEdgesState, addEdge, getIncomers, getOutgoers, getConnectedEdges, useReactFlow} from '@xyflow/react';
 import { Eraser } from './C_Components/EraserTool/Eraser';
 import '@xyflow/react/dist/style.css';
@@ -10,7 +10,7 @@ import { useUnit } from './context/UnitContext';
 
 import {
   BOUEMainPage, EPAISSISSEMENTMainPage, DIGESTION_MESOMainPage, DIGESTION_THERMOMainPage,
-  BIOTHELYSMainPage, EXELYSMainPage, DESHYDRATATIONMainPage,
+  BIOTHELYSMainPage, EXELYSMainPage, DESHYDRATATIONMainPage, MELANGEMainPage,
 } from './C_Components/RetroAndBilanComponents';
 
 import Sidebar from './C_Components/SidebarV1';
@@ -19,6 +19,12 @@ import LinearGraph from './G_Graphiques/Combustion_diagramme/LinearGraph';
 import DataFlowDisplay from './C_Components/DataFlowDisplay';
 import DashboardWindow from './G_Graphiques/Dashboard/Dashboard';
 import GlobalReport from './D_BILAN_Rapports/GlobalReport';
+import OpexComparison from './C_Components/OpexComparison';
+import { construireProjet, lireProjet, appliquerGlobaux } from './H_SaveAndLoad/projet';
+import OpexPrices from './C_Components/OpexPrices';
+import { computeNode, defaultParams } from './A_Transverse_fonction/digbil/nodeModels';
+import { upResultsOf } from './A_Transverse_fonction/digbil/result';
+import { topoOrder } from './A_Transverse_fonction/digbil/lines';
 const initialNodes = [];
 const initialEdges = [];
 
@@ -155,6 +161,7 @@ function Flow() {
     // Chaîne de digestion anaérobie
     'BOUE':             { background: '#6d4c41', color: '#fff' },
     'EPAISSISSEMENT':   { background: '#2e7d32', color: '#fff' },
+    'MELANGE':          { background: '#8e24aa', color: '#fff' },
     'BIOTHELYS':        { background: '#e53935', color: '#fff' },
     'EXELYS':           { background: '#e53935', color: '#fff' },
     'DIGESTION_MESO':   { background: '#1e88e5', color: '#fff' },
@@ -166,7 +173,7 @@ function Flow() {
     (label) => {
       const nodeStyle = NODE_COLORS[label] || {};
       const newNode = {
-        id: `${nodes.length + 1}`,
+        id: `${Math.max(0, ...nodes.map((n) => Number(n.id) || 0)) + 1}`,
         data: { label },
         position: { x: headNode ? headNode.position.x + 200 : 0, y: 100 },
         sourcePosition: 'right',
@@ -176,7 +183,7 @@ function Flow() {
       };
       setNodes((prevNodes) => [...prevNodes, newNode]);
 
-      if (headNode) {
+      if (headNode && label !== 'BOUE') {
         setEdges((prevEdges) => [
           ...prevEdges,
           {
@@ -246,11 +253,46 @@ function Flow() {
     [selectedNode, nodes, edges, setNodes]
   );
 
+  // Résultats propres des nodes reliés en amont du node ouvert (lus en direct, pas via l'envoi du « Retour au flow »)
+  const selectedNodeData = useMemo(() => {
+    if (!selectedNode) return null;
+    const live = nodes.find((n) => n.id === selectedNode.id) || selectedNode;
+    return { ...live.data, upResults: upResultsOf(selectedNode.id, nodes, edges) };
+  }, [selectedNode, nodes, edges]);
+
+  const [showOpexCmp, setShowOpexCmp] = useState(false);
+  const [showPrices, setShowPrices] = useState(false);
+  const [calcStatus, setCalcStatus] = useState(null);
+
+  // Calc. All : calcule tous les nodes sans les ouvrir, des sources vers les puits.
+  const handleCalcAll = useCallback(() => {
+    const { order, cyclic } = topoOrder(nodes, edges);
+    let cur = nodes;
+    let ok = 0;
+    const failed = [...cyclic];
+    order.forEach((id) => {
+      const node = cur.find((n) => n.id === id);
+      const label = node?.data?.label;
+      if (!label) return;
+      const params = { ...defaultParams(label), ...(node.data.inputData || {}) };
+      const ups = upResultsOf(id, cur, edges);
+      const out = computeNode(label, id, params, ups);
+      if (out.ok) {
+        cur = cur.map((n) => (n.id === id ? { ...n, data: { ...n.data, result: out.result, isActive: true } } : n));
+        ok += 1;
+      } else failed.push(id);
+    });
+    setNodes(cur);
+    setCalcStatus({ ok, total: nodes.length, failed });
+    setTimeout(() => setCalcStatus(null), 8000);
+  }, [nodes, edges, setNodes]);
+
   const renderParameterTab = () => {
     if (!selectedNode) return null;
 
     const componentMap = {
       BOUE: BOUEMainPage,
+      MELANGE: MELANGEMainPage,
       EPAISSISSEMENT: EPAISSISSEMENTMainPage,
       DIGESTION_MESO: DIGESTION_MESOMainPage,
       DIGESTION_THERMO: DIGESTION_THERMOMainPage,
@@ -267,7 +309,7 @@ function Flow() {
         key={selectedNode.id}
         nodeId={selectedNode.id}
         title={selectedNode.data.label}
-        nodeData={selectedNode.data}
+        nodeData={selectedNodeData}
         onSendData={onSendData}
         onGoBack={() => setSelectedNode(null)}
         onClose={() => setSelectedNode(null)}
@@ -283,7 +325,7 @@ function Flow() {
   };
 
   const confirmSaveProject = async () => {
-    const projectData = { nodes, edges, selectedNode, currentLanguage };
+    const projectData = construireProjet({ nodes, edges, currentLanguage });
     const json = JSON.stringify(projectData, null, 2);
     const now = new Date();
     const yyyy = now.getFullYear();
@@ -330,16 +372,21 @@ function Flow() {
         const reader = new FileReader();
         reader.onload = (event) => {
           try {
-            const projectData = JSON.parse(event.target.result);
-            const restoredNodes = (projectData.nodes || []).map(n => {
+            const lu = lireProjet(event.target.result);
+            if (!lu.ok) { alert(lu.erreur); return; }
+            const projectData = lu.projet;
+            appliquerGlobaux(projectData);
+            const restoredNodes = projectData.nodes.map(n => {
               const nodeStyle = NODE_COLORS[n.data?.label] || {};
               return nodeStyle.background
                 ? { ...n, style: { ...n.style, backgroundColor: nodeStyle.background, color: nodeStyle.color, border: '1px solid rgba(0,0,0,0.15)', borderRadius: '4px' } }
                 : n;
             });
+            setSelectedNode(null);
             setNodes(restoredNodes);
-            setEdges(projectData.edges || []);
-            setSelectedNode(projectData.selectedNode);
+            setEdges(projectData.edges);
+            setCalcStatus({ ok: restoredNodes.length, total: restoredNodes.length, failed: [], loaded: true, warn: lu.avertissements });
+            setTimeout(() => setCalcStatus(null), 8000);
             
             // Load language from project if available
             if (projectData.currentLanguage) {
@@ -441,8 +488,16 @@ function Flow() {
             >
               🧹 Erase
             </button>
+            <button className="fit-btn" onClick={handleCalcAll} title="Calculer tous les nodes, des boues d'entrée à la déshydratation">⚙ Calc. All</button>
+            <button className="fit-btn" onClick={() => setShowOpexCmp(true)}>📊 OPEX par ligne</button>
+            <button className="fit-btn" onClick={() => setShowPrices(true)}>💶 Prix OPEX</button>
             <FitViewButton />
             <LockScrollButton />
+            {calcStatus && (
+              <div style={{ marginTop: 6, padding: '4px 10px', borderRadius: 4, fontSize: 12, background: calcStatus.failed.length ? '#fff3e0' : '#e8f5e9', color: calcStatus.failed.length ? '#8a4b00' : '#1b5e20' }}>
+                {calcStatus.failed.length ? `⚠ ${calcStatus.ok}/${calcStatus.total} nodes calculés (non calculés : ${calcStatus.failed.join(', ')})` : calcStatus.loaded ? `📂 Projet chargé : ${calcStatus.ok} nodes${calcStatus.warn?.length ? ` — ⚠ ${calcStatus.warn.join(' ; ')}` : ''}` : `✓ ${calcStatus.ok} nodes calculés`}
+              </div>
+            )}
           </Panel>
           {isEraserActive && <Eraser />}
         </ReactFlow>
@@ -482,9 +537,13 @@ function Flow() {
         />
       )}
 
+      {showOpexCmp && <OpexComparison nodes={nodes} edges={edges} onClose={() => setShowOpexCmp(false)} />}
+      {showPrices && <OpexPrices onClose={() => setShowPrices(false)} />}
+
       {showRapportEditor && (
         <GlobalReport
           nodes={nodes}
+          edges={edges}
           onClose={() => setShowRapportEditor(false)}
         />
       )}

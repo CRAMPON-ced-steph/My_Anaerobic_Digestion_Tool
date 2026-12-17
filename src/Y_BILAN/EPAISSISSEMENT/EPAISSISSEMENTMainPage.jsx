@@ -1,23 +1,22 @@
 /* eslint-disable react/prop-types */
 // Node ÉPAISSISSEMENT — Epaississement.cls (epaissir) + centrat.cls.
 import React, { useMemo } from 'react';
-import { NodeShell, Card, Grid, NumField, KPI, StreamsTable, Warn, buildResult, getUpstream, useParams } from '../../C_Components/SludgeCommon';
-import { thicken } from '../../A_Transverse_fonction/digbil/thickening';
+import { NodeShell, Card, Grid, NumField, KPI, StreamsTable, Warn, getUpstream, useParams } from '../../C_Components/SludgeCommon';
+import { computeNode, NODE_DEFAULTS } from '../../A_Transverse_fonction/digbil/nodeModels';
+import { makeTabs } from '../../C_Components/nodeTabs';
 
-const DEFAULTS = { rendMES: 100, concSortie: 230, polyKgParT: 1, polyConc: 1.5, selsPoly: 0.4 };
+const DEFAULTS = NODE_DEFAULTS.EPAISSISSEMENT;
 
 const EPAISSISSEMENTMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
-  const [p, set] = useParams(nodeData, DEFAULTS);
-  const res = useMemo(() => (up?.state ? thicken(up.state, { ...p, rendMES: p.rendMES / 100 }) : null), [up, p]);
+  const [p, set, setP] = useParams(nodeData, DEFAULTS);
+  const out = useMemo(() => computeNode('EPAISSISSEMENT', nodeId, p, up ? [up] : []), [up, p, nodeId]);
+  const res = out.view.res;
 
-  const send = () => onSendData({
-    result: buildResult({ nodeId, label: 'EPAISSISSEMENT', upstream: up, state: res.thick, extra: { streams: { centrat: res.centrate }, details: res.aux } }),
-    inputData: p,
-  });
+  const send = () => onSendData({ result: out.result, inputData: p });
 
   return (
-    <NodeShell title={`${title} — Épaississement`} subtitle="Épaississeur + retour centrat" onSend={send} onGoBack={onGoBack} canSend={!!res}>
+    <NodeShell title={`${title} — Épaississement`} subtitle="Épaississeur + retour centrat" onSend={send} onGoBack={onGoBack} canSend={!!res} extraTabs={res ? makeTabs('EPAISSISSEMENT', out.result, p, setP) : undefined}>
       {!up?.state && <Warn>Aucune boue en entrée : connecter ce node à un node « Boue » (ou autre node amont) puis le recalculer.</Warn>}
       <Card title="Paramètres">
         <Grid>

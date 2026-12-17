@@ -1,32 +1,22 @@
 /* eslint-disable react/prop-types */
 // Page commune aux digesteurs mésophile / thermophile (DigestionEntree/Sortie.cls + ELD.cls).
 import React, { useMemo } from 'react';
-import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, buildResult, getUpstream, useParams, fmt } from './SludgeCommon';
-import { digest, DIGESTER_DEFAULTS } from '../A_Transverse_fonction/digbil/digestion';
+import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, getUpstream, useParams, fmt } from './SludgeCommon';
+import { computeNode, NODE_DEFAULTS } from '../A_Transverse_fonction/digbil/nodeModels';
+import { makeTabs } from './nodeTabs';
 
 const DigesterPage = ({ type, label, title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
-  const [p, set] = useParams(nodeData, DIGESTER_DEFAULTS[type]);
+  const [p, set, setP] = useParams(nodeData, NODE_DEFAULTS[label]);
 
-  const res = useMemo(() => {
-    if (!up?.state) return null;
-    return digest(up.state, {
-      type, hydrolysed: !!up.hydrolysed, typeWeights: up.typeWeights, Pfrac: up.Pfrac, steam_m3_j: up.steam_m3_j,
-    }, p);
-  }, [up, p, type]);
-
-  const send = () => onSendData({
-    result: buildResult({
-      nodeId, label, upstream: up, state: res.out,
-      extra: { hydrolysed: false, steam_m3_j: 0, details: { biogas: res.biogas, volDigesteur_m3: res.volDigesteur_m3, dilution_m3_j: res.dilutionWater_m3_j, solMV: res.solMV, reducMS: res.reducMS, reducMVp: res.reducMVp, reducDCO: res.reducDCO, FeCl3_kg_j: res.biogas.FeCl3_kg_j }, streams: { entree: res.in } },
-    }),
-    inputData: p,
-  });
+  const out = useMemo(() => computeNode(label, nodeId, p, up ? [up] : []), [up, p, label, nodeId]);
+  const res = out.ok ? out.view.res : null;
+  const send = () => onSendData({ result: out.result, inputData: p });
   const b = res?.biogas;
   const thermo = type === 'thermophile';
 
   return (
-    <NodeShell title={`${title} — ${thermo ? 'Digestion thermophile' : 'Digestion mésophile'}`} subtitle="Solubilisation → précipitation / anabolisme → phase gazeuse" onSend={send} onGoBack={onGoBack} canSend={!!res}>
+    <NodeShell title={`${title} — ${thermo ? 'Digestion thermophile' : 'Digestion mésophile'}`} subtitle="Solubilisation → précipitation / anabolisme → phase gazeuse" onSend={send} onGoBack={onGoBack} canSend={!!res} extraTabs={res ? makeTabs(label, out.result, p, setP) : undefined}>
       {!up?.state && <Warn>Aucune boue en entrée : connecter ce node à un node amont (épaississement, Exelys ou Biothelys) puis le recalculer.</Warn>}
       {up?.state && <Warn>{up.hydrolysed ? `Boue hydrolysée en entrée — vapeur condensée ajoutée : ${fmt(up.steam_m3_j)} m³/j.` : 'Boue non hydrolysée en entrée.'}</Warn>}
       <Card title="Paramètres du digesteur">

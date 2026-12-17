@@ -1,23 +1,22 @@
 /* eslint-disable react/prop-types */
 // Node DÉSHYDRATATION — même modèle que l'épaississement (Epaississement.cls / centrat.cls) avec les défauts « déshydratation ».
 import React, { useMemo } from 'react';
-import { NodeShell, Card, Grid, NumField, KPI, StreamsTable, Warn, buildResult, getUpstream, useParams } from '../../C_Components/SludgeCommon';
-import { thicken } from '../../A_Transverse_fonction/digbil/thickening';
+import { NodeShell, Card, Grid, NumField, KPI, StreamsTable, Warn, getUpstream, useParams } from '../../C_Components/SludgeCommon';
+import { computeNode, NODE_DEFAULTS } from '../../A_Transverse_fonction/digbil/nodeModels';
+import { makeTabs } from '../../C_Components/nodeTabs';
 
-const DEFAULTS = { rendMES: 95, concSortie: 290, polyKgParT: 5, polyConc: 1.5, selsPoly: 0.4 };
+const DEFAULTS = NODE_DEFAULTS.DESHYDRATATION;
 
 const DESHYDRATATIONMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
-  const [p, set] = useParams(nodeData, DEFAULTS);
-  const res = useMemo(() => (up?.state ? thicken(up.state, { ...p, rendMES: p.rendMES / 100 }) : null), [up, p]);
+  const [p, set, setP] = useParams(nodeData, DEFAULTS);
+  const out = useMemo(() => computeNode('DESHYDRATATION', nodeId, p, up ? [up] : []), [up, p, nodeId]);
+  const res = out.view.res;
 
-  const send = () => onSendData({
-    result: buildResult({ nodeId, label: 'DESHYDRATATION', upstream: up, state: res.thick, extra: { streams: { centrat: res.centrate }, details: res.aux } }),
-    inputData: p,
-  });
+  const send = () => onSendData({ result: out.result, inputData: p });
 
   return (
-    <NodeShell title={`${title} — Déshydratation`} subtitle="Gâteau + centrat" onSend={send} onGoBack={onGoBack} canSend={!!res}>
+    <NodeShell title={`${title} — Déshydratation`} subtitle="Gâteau + centrat" onSend={send} onGoBack={onGoBack} canSend={!!res} extraTabs={res ? makeTabs('DESHYDRATATION', out.result, p, setP) : undefined}>
       {!up?.state && <Warn>Aucune boue en entrée : connecter ce node à un node amont (digesteur ou épaississement) puis le recalculer.</Warn>}
       <Card title="Paramètres">
         <Grid>

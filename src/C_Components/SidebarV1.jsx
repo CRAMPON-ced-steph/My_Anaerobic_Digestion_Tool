@@ -89,6 +89,7 @@ const Sidebar = ({ onAddNode, currentLanguage = 'fr' }) => {
       items: [
         { id: 'BOUE', label: t.addBoue },
         { id: 'EPAISSISSEMENT', label: t.addEpaississement },
+        { id: 'MELANGE', label: t.addMelange },
         { id: 'BIOTHELYS', label: t.addBiothelys },
         { id: 'EXELYS', label: t.addExelys },
         { id: 'DIGESTION_MESO', label: t.addDigestionMeso },

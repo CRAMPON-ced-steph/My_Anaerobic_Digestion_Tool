@@ -1,34 +1,23 @@
 /* eslint-disable react/prop-types */
 // Node EXELYS — hydrolyse thermique en réacteur tubulaire (BilanReacteurExelys + Hydrolyse.cls).
 import React, { useMemo } from 'react';
-import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, buildResult, getUpstream, useParams } from '../../C_Components/SludgeCommon';
-import { runExelys } from '../../A_Transverse_fonction/digbil/reactors';
-import { hydrolyse, weightedVeri } from '../../A_Transverse_fonction/digbil/hydrolysis';
+import { NodeShell, Card, Grid, NumField, CheckField, KPI, StreamsTable, Warn, getUpstream, useParams } from '../../C_Components/SludgeCommon';
+import { computeNode, NODE_DEFAULTS } from '../../A_Transverse_fonction/digbil/nodeModels';
+import { makeTabs } from '../../C_Components/nodeTabs';
 
-const DEFAULTS = { autoSize: true, NbReacteur: 1, DiamInt: 250, Longueur: 12, DureeCycle: 22, TboueInit: 20, TboueFinal: 165, pertes: 5, PressionVap: 13 };
+const DEFAULTS = NODE_DEFAULTS.EXELYS;
 
 const EXELYSMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
-  const [p, set] = useParams(nodeData, DEFAULTS);
+  const [p, set, setP] = useParams(nodeData, DEFAULTS);
 
-  const calc = useMemo(() => {
-    if (!up?.state) return null;
-    const reactor = runExelys(up.state, { ...p, pertes: p.pertes / 100 });
-    const h = hydrolyse(up.state, weightedVeri(up.typeWeights));
-    return { reactor, h };
-  }, [up, p]);
-
-  const send = () => onSendData({
-    result: buildResult({
-      nodeId, label: 'EXELYS', upstream: up, state: calc.h,
-      extra: { hydrolysed: true, steam_m3_j: calc.reactor.Masse_vapeur_t_j, details: calc.reactor },
-    }),
-    inputData: p,
-  });
+  const out = useMemo(() => computeNode('EXELYS', nodeId, p, up ? [up] : []), [up, p, nodeId]);
+  const calc = out.ok ? out.view : null;
+  const send = () => onSendData({ result: out.result, inputData: p });
   const r = calc?.reactor;
 
   return (
-    <NodeShell title={`${title} — Exelys`} subtitle="Hydrolyse thermique, réacteur tubulaire" onSend={send} onGoBack={onGoBack} canSend={!!calc}>
+    <NodeShell title={`${title} — Exelys`} subtitle="Hydrolyse thermique, réacteur tubulaire" onSend={send} onGoBack={onGoBack} canSend={!!calc} extraTabs={calc ? makeTabs('EXELYS', out.result, p, setP) : undefined}>
       {!up?.state && <Warn>Aucune boue en entrée : connecter ce node à un node amont (épaississement) puis le recalculer.</Warn>}
       <Card title="Paramètres du réacteur">
         <Grid>
