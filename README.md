@@ -1,8 +1,14 @@
-# React + Vite
+# My_Anaerobic_Digestion_tool
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Outil de bilan matière de la filière boues / digestion anaérobie (React + Vite, 100 % client).
+Les nodes sont posés sur un canvas `@xyflow/react` et chaînés ; chaque node lit le résultat du node amont.
 
-Currently, two official plugins are available:
+Nodes : **Boue** → **Épaississement** → **Biothelys** / **Exelys** (hydrolyse thermique) → **Digestion mésophile** / **thermophile** → **Déshydratation**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Le modèle est un port JavaScript du classeur Excel/VBA `131002_My_DigBil.xlsm` (`src/A_Transverse_fonction/digbil/`).
+
+```bash
+npm install
+npm run dev
+npm run build
+```

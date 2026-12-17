@@ -17,9 +17,20 @@ npm run preview   # Preview production build locally
 
 There is no test framework configured.
 
+## Nodes actuels (digestion anaérobie)
+
+| Label | Page | Modèle (`src/A_Transverse_fonction/digbil/`) |
+|---|---|---|
+| `BOUE` | `Y_BILAN/BOUE` | `mixture.js` (Melange.cls) |
+| `EPAISSISSEMENT` / `DESHYDRATATION` | `Y_BILAN/…` | `thickening.js` (epaissir + centrat) |
+| `BIOTHELYS` / `EXELYS` | `Y_BILAN/…` | `reactors.js` + `hydrolysis.js` |
+| `DIGESTION_MESO` / `DIGESTION_THERMO` | `Y_BILAN/…` → `C_Components/DigesterPage.jsx` | `digestion.js` (solubilisation, précipitation, gaz, boucle ELD) |
+
+Chaque page lit le résultat amont via `getUpstream(nodeData, nodeId)` (`C_Components/SludgeCommon.jsx`) et renvoie `buildResult(...)`, qui conserve l'amont dans `result.upstream` (le résultat propre d'un node écrase `nodeData.result`). Les états de boue sont des flux extensifs (voir `sludgeState.js`).
+
 ## Architecture Overview
 
-This is a **React + Vite** single-page application for industrial waste incineration process engineering. It is entirely client-side — no backend, no API server. State is persisted via `localStorage` and JSON file export/import.
+This is a **React + Vite** single-page application (`My_Anaerobic_Digestion_tool`) for sludge / anaerobic digestion mass-balance engineering. NB: les sections ci-dessous décrivant l'ancienne version « incinération » (équipements FB/RK/…, mode Retro, Calc. All) sont historiques ; seuls les 7 nodes ci-dessous existent encore. It is entirely client-side — no backend, no API server. State is persisted via `localStorage` and JSON file export/import.
 
 ### Two Operating Modes
 

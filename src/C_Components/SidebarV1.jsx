@@ -81,63 +81,19 @@ const Sidebar = ({ onAddNode, currentLanguage = 'fr' }) => {
 
   const sections = [
     {
-      key: 'Furnace',
-      title: t.furnace,
-      nodeColor: '#e53935',
-      nodeHoverColor: '#b71c1c',
-      nodeTextColor: '#fff',
-      items: [
-        { id: 'FB', label: t.addFluidizedBed },
-      ],
-    },
-    {
-      key: 'Energy_recovery',
-      title: t.energyRecovery,
-      nodeColor: '#fb8c00',
-      nodeHoverColor: '#e65100',
-      nodeTextColor: '#fff',
-      items: [
-        { id: 'HX_TubeAndShell', label: t.TubeAndShell },
-      ],
-    },
-    {
-      key: 'Dry_treatment',
-      title: t.dryTreatment,
-      nodeColor: '#757575',
-      nodeHoverColor: '#9e9e9e',
-      nodeTextColor: '#fff',
-      items: [
-        { id: 'BHF', label: t.addBHF },
-        { id: 'ELECTROFILTER', label: t.addElectrofilter },
-        { id: 'CYCLONE', label: t.addCyclone },
-        { id: 'REACTOR', label: t.addReactor },
-        { id: 'AIRINJECTION', label: t.addAIRINJECTION },
-      ],
-    },
-    {
-      key: 'Exit',
-      title: t.exit,
-      items: [
-        { id: 'IDFAN', label: t.addIDFan },
-        { id: 'STACK', label: t.addStack },
-      ],
-    },
-    {
-      key: 'Water_treatment',
-      title: t.waterTreatment,
+      key: 'Sludge_line',
+      title: t.anaerobicDigestion,
       nodeColor: '#2e7d32',
       nodeHoverColor: '#1b5e20',
       nodeTextColor: '#fff',
       items: [
-        { id: 'EAU_BRUTE_ENTREE', label: t.addEauBruteEntree },
-        { id: 'BOUE_ENTREE', label: t.addBoueEntree },
-        { id: 'EAU_SORTIE', label: t.addEauSortie },
-        { id: 'BOUE_SORTIE', label: t.addBoueSortie },
+        { id: 'BOUE', label: t.addBoue },
         { id: 'EPAISSISSEMENT', label: t.addEpaississement },
-        { id: 'DESHYDRATATION', label: t.addDeshydratation },
-        { id: 'DIGESTEUR', label: t.addDigesteur },
-        { id: 'EXELYS', label: t.addExelys },
         { id: 'BIOTHELYS', label: t.addBiothelys },
+        { id: 'EXELYS', label: t.addExelys },
+        { id: 'DIGESTION_MESO', label: t.addDigestionMeso },
+        { id: 'DIGESTION_THERMO', label: t.addDigestionThermo },
+        { id: 'DESHYDRATATION', label: t.addDeshydratation },
       ],
     },
   ];

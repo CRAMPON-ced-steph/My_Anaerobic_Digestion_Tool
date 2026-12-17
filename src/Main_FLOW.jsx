@@ -9,14 +9,8 @@ import Toggle10choice from './F_Gestion_Langues/togglechoice';
 import { useUnit } from './context/UnitContext';
 
 import {
-  RKMainPage, FBMainPage, WHBMainPage,
-  CO2MainPage, CYCLONEMainPage, AIRINJECTIONMainPage, BHFMainPage, IACTMainPage, ELECTROFILTERMainPage,
-  REACTORMainPage, STACKMainPage, IDFANMainPage,
-  AIRCOOLERMainPage,
-  WATERCOOLERMainPage,
-  TUBEANDSHELLMainPage,
-  SEP12MainPage,
-  SEP21MainPage,
+  BOUEMainPage, EPAISSISSEMENTMainPage, DIGESTION_MESOMainPage, DIGESTION_THERMOMainPage,
+  BIOTHELYSMainPage, EXELYSMainPage, DESHYDRATATIONMainPage,
 } from './C_Components/RetroAndBilanComponents';
 
 import Sidebar from './C_Components/SidebarV1';
@@ -158,33 +152,14 @@ function Flow() {
   );
 
   const NODE_COLORS = {
-    // Four — rouge
-    'RK+SCC': { background: '#e53935', color: '#fff' },
-    'GF':     { background: '#e53935', color: '#fff' },
-    'FB':     { background: '#e53935', color: '#fff' },
-    // Récupération d'énergie — orange
-    'WHB':             { background: '#fb8c00', color: '#fff' },
-    'HX_TubeAndShell': { background: '#fb8c00', color: '#fff' },
-    'IACT':            { background: '#fb8c00', color: '#fff' },
-    // Traitement sec — gris foncé
-    'BHF':          { background: '#757575', color: '#fff' },
-    'ELECTROFILTER':{ background: '#757575', color: '#fff' },
-    'CYCLONE':      { background: '#757575', color: '#fff' },
-    'REACTOR':      { background: '#757575', color: '#fff' },
-    'AIRINJECTION': { background: '#757575', color: '#fff' },
-    // Échangeurs — rouge clair
-    'Cooling_HX_air': { background: '#ffcdd2', color: '#000' },
-    'Cooling_HX_eau': { background: '#ffcdd2', color: '#000' },
-    // Traitement de l'eau — vert foncé
-    'EAU_BRUTE_ENTREE': { background: '#2e7d32', color: '#fff' },
-    'BOUE_ENTREE':      { background: '#2e7d32', color: '#fff' },
-    'EAU_SORTIE':       { background: '#2e7d32', color: '#fff' },
-    'BOUE_SORTIE':      { background: '#2e7d32', color: '#fff' },
+    // Chaîne de digestion anaérobie
+    'BOUE':             { background: '#6d4c41', color: '#fff' },
     'EPAISSISSEMENT':   { background: '#2e7d32', color: '#fff' },
-    'DESHYDRATATION':   { background: '#2e7d32', color: '#fff' },
-    'DIGESTEUR':        { background: '#2e7d32', color: '#fff' },
-    'EXELYS':           { background: '#2e7d32', color: '#fff' },
-    'BIOTHELYS':        { background: '#2e7d32', color: '#fff' },
+    'BIOTHELYS':        { background: '#e53935', color: '#fff' },
+    'EXELYS':           { background: '#e53935', color: '#fff' },
+    'DIGESTION_MESO':   { background: '#1e88e5', color: '#fff' },
+    'DIGESTION_THERMO': { background: '#fb8c00', color: '#fff' },
+    'DESHYDRATATION':   { background: '#757575', color: '#fff' },
   };
 
   const onAddNode = useCallback(
@@ -196,7 +171,7 @@ function Flow() {
         position: { x: headNode ? headNode.position.x + 200 : 0, y: 100 },
         sourcePosition: 'right',
         targetPosition: 'left',
-        type: ['STACK', 'EAU_SORTIE', 'BOUE_SORTIE'].includes(label) ? 'output' : ['RK+SCC', 'GF', 'FB', 'EAU_BRUTE_ENTREE', 'BOUE_ENTREE'].includes(label) ? 'input' : undefined,
+        type: label === 'DESHYDRATATION' ? 'output' : label === 'BOUE' ? 'input' : undefined,
         style: nodeStyle.background ? { backgroundColor: nodeStyle.background, color: nodeStyle.color, border: '1px solid rgba(0,0,0,0.15)', borderRadius: '4px' } : undefined,
       };
       setNodes((prevNodes) => [...prevNodes, newNode]);
@@ -275,31 +250,13 @@ function Flow() {
     if (!selectedNode) return null;
 
     const componentMap = {
-      'RK+SCC': RKMainPage,
-      FB: FBMainPage,
-      WHB: WHBMainPage,
-      CO2: CO2MainPage,
-      CYCLONE: CYCLONEMainPage,
-      AIRINJECTION: AIRINJECTIONMainPage,
-      BHF: BHFMainPage,
-      IACT: IACTMainPage,
-      ELECTROFILTER: ELECTROFILTERMainPage,
-      REACTOR: REACTORMainPage,
-      STACK: STACKMainPage,
-      IDFAN: IDFANMainPage,
-      Cooling_HX_air: AIRCOOLERMainPage,
-      Cooling_HX_eau: WATERCOOLERMainPage,
-      HX_TubeAndShell: TUBEANDSHELLMainPage,
-      '2to1': SEP21MainPage,
-      '1to2': SEP12MainPage,
-
-
-
-
-
-
-
-
+      BOUE: BOUEMainPage,
+      EPAISSISSEMENT: EPAISSISSEMENTMainPage,
+      DIGESTION_MESO: DIGESTION_MESOMainPage,
+      DIGESTION_THERMO: DIGESTION_THERMOMainPage,
+      BIOTHELYS: BIOTHELYSMainPage,
+      EXELYS: EXELYSMainPage,
+      DESHYDRATATION: DESHYDRATATIONMainPage,
     };
 
     const Component = componentMap[selectedNode.data.label];
@@ -308,6 +265,7 @@ function Flow() {
     return (
       <Component
         key={selectedNode.id}
+        nodeId={selectedNode.id}
         title={selectedNode.data.label}
         nodeData={selectedNode.data}
         onSendData={onSendData}
@@ -416,7 +374,7 @@ function Flow() {
   return (
     <>
     <div className="app-banner">
-      <span>BIOSOLIDS INCINERATION DESIGN TOOL</span>
+      <span>MY ANAEROBIC DIGESTION TOOL</span>
       <button
         onClick={toggleUnit}
         className="unit-toggle-btn"
