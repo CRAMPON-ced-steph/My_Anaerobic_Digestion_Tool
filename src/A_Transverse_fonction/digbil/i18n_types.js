@@ -1,0 +1,23 @@
+// Noms de préréglages et de types de boue (affichage seulement : la valeur enregistrée reste le nom français). [fr, en, es, de, it, pt, ar, ru, ja, zh]
+export const DICT_TYPES = [
+  ['Primaire', 'Primary', 'Primario', 'Primärschlamm', 'Primario', 'Primário', 'أولي', 'Первичный', '初沈', '初沉'],
+  ['Biofiltre', 'Biofilter', 'Biofiltro', 'Biofilter', 'Biofiltro', 'Biofiltro', 'مرشح حيوي', 'Биофильтр', 'バイオフィルター', '生物滤池'],
+  ['Faible charge (déc.)', 'Low load (settled)', 'Baja carga (dec.)', 'Schwachlast (abgesetzt)', 'Basso carico (dec.)', 'Baixa carga (dec.)', 'حمل منخفض (مرسب)', 'Низкая нагрузка (отстоянный)', '低負荷（沈殿）', '低负荷（沉淀）'],
+  ['primaire', 'primary', 'primario', 'Primärschlamm', 'primario', 'primário', 'أولي', 'первичный', '初沈', '初沉'],
+  ['primaire physico', 'primary physico-chemical', 'primario fisicoquímico', 'Primärschlamm physikalisch-chemisch', 'primario fisico-chimico', 'primário físico-químico', 'أولي فيزيائي كيميائي', 'первичный физико-химический', '初沈（物理化学）', '初沉（物化）'],
+  ['Forte Charge', 'High load', 'Alta carga', 'Hochlast', 'Alto carico', 'Alta carga', 'حمل عالٍ', 'Высокая нагрузка', '高負荷', '高负荷'],
+  ['moy ch. Dec', 'medium load (settled)', 'media carga (dec.)', 'Mittellast (abgesetzt)', 'medio carico (dec.)', 'média carga (dec.)', 'حمل متوسط (مرسب)', 'средняя нагрузка (отстоянный)', '中負荷（沈殿）', '中负荷（沉淀）'],
+  ['faible ch. Dec', 'low load (settled)', 'baja carga (dec.)', 'Schwachlast (abgesetzt)', 'basso carico (dec.)', 'baixa carga (dec.)', 'حمل منخفض (مرسب)', 'низкая нагрузка (отстоянный)', '低負荷（沈殿）', '低负荷（沉淀）'],
+  ['faible ch. Dec phy', 'low load (settled, physico-chem.)', 'baja carga (dec., fisicoquím.)', 'Schwachlast (abgesetzt, phys.-chem.)', 'basso carico (dec., fisico-chim.)', 'baixa carga (dec., físico-quím.)', 'حمل منخفض (مرسب، فيزيائي كيميائي)', 'низкая нагрузка (отст., физ.-хим.)', '低負荷（沈殿・物理化学）', '低负荷（沉淀，物化）'],
+  ['faible ch. De P chim', 'low load (settled, chemical P removal)', 'baja carga (dec., desfosfatación química)', 'Schwachlast (abgesetzt, chem. P-Elimination)', 'basso carico (dec., defosfatazione chimica)', 'baixa carga (dec., desfosfatação química)', 'حمل منخفض (مرسب، إزالة P كيميائية)', 'низкая нагрузка (отст., хим. удаление P)', '低負荷（沈殿・化学的脱リン）', '低负荷（沉淀，化学除磷）'],
+  ['faible ch bioP', 'low load (bio-P)', 'baja carga (bio-P)', 'Schwachlast (Bio-P)', 'basso carico (bio-P)', 'baixa carga (bio-P)', 'حمل منخفض (P حيوي)', 'низкая нагрузка (био-P)', '低負荷（生物学的脱リン）', '低负荷（生物除磷）'],
+  ['biofiltre', 'biofilter', 'biofiltro', 'Biofilter', 'biofiltro', 'biofiltro', 'مرشح حيوي', 'биофильтр', 'バイオフィルター', '生物滤池'],
+  ['tertiaire', 'tertiary', 'terciario', 'tertiär', 'terziario', 'terciário', 'ثلاثي', 'третичный', '三次処理', '三级处理'],
+  ['graisses', 'grease', 'grasas', 'Fett', 'grassi', 'gorduras', 'دهون', 'жиры', '油脂', '油脂'],
+  ['digérée', 'digested', 'digerido', 'ausgefault', 'digerito', 'digerido', 'مهضوم', 'сброженный', '消化済み', '已消化'],
+  ['soluble type lactoserum', 'soluble, whey type', 'soluble tipo lactosuero', 'löslich, Molketyp', 'solubile tipo siero di latte', 'solúvel tipo soro de leite', 'ذائب من نوع مصل اللبن', 'растворимый, типа сыворотки', '可溶性（ホエー型）', '可溶性（乳清型）'],
+  ['autre', 'other', 'otro', 'andere', 'altro', 'outro', 'آخر', 'другой', 'その他', '其他'],
+  ['Mixtes biofiltres sans traitement tertiaires', 'Mixed biofilters without tertiary treatment', 'Mixtos de biofiltros sin tratamiento terciario', 'Gemischte Biofilter ohne tertiäre Behandlung', 'Misti da biofiltri senza trattamento terziario', 'Mistos de biofiltros sem tratamento terciário', 'مختلط من المرشحات الحيوية بدون معالجة ثلاثية', 'Смешанные биофильтры без третичной очистки', 'バイオフィルター混合（三次処理なし）', '生物滤池混合（无三级处理）'],
+  ['Mixtes biofiltres avec traitement tertiaire', 'Mixed biofilters with tertiary treatment', 'Mixtos de biofiltros con tratamiento terciario', 'Gemischte Biofilter mit tertiärer Behandlung', 'Misti da biofiltri con trattamento terziario', 'Mistos de biofiltros com tratamento terciário', 'مختلط من المرشحات الحيوية مع معالجة ثلاثية', 'Смешанные биофильтры с третичной очисткой', 'バイオフィルター混合（三次処理あり）', '生物滤池混合（有三级处理）'],
+  ['Primaires + secondaires', 'Primary + secondary', 'Primarios + secundarios', 'Primär- + Sekundärschlamm', 'Primari + secondari', 'Primários + secundários', 'أولي + ثانوي', 'Первичные + вторичные', '初沈＋二次', '初沉 + 二沉'],
+];

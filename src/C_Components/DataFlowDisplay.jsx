@@ -4,6 +4,8 @@
 import React, { useMemo } from 'react';
 import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
 import { nodeName } from './nodeNames';
+import { useUnit } from '../context/UnitContext';
+import { toDisplay, unitLabelFor } from '../utils/unitsConv';
 import { MATRIX_ROWS, matrixColumns } from '../A_Transverse_fonction/digbil/matrix';
 
 const fmtVal = (v) => {
@@ -17,6 +19,7 @@ const stickyNo = { ...cell, position: 'sticky', left: 0, background: '#f4f4f4', 
 const stickyName = { ...cell, position: 'sticky', left: 40, background: '#f8f8f8', zIndex: 1, whiteSpace: 'nowrap' };
 
 const DataFlowDisplay = ({ nodes, edges = [], onClose, currentLanguage }) => {
+  const { unitSystem } = useUnit();
   const groups = useMemo(() => matrixColumns(buildLines(nodes, edges), lineLabel, (l) => nodeName(l, currentLanguage)), [nodes, edges, currentLanguage]);
   const cols = groups.flatMap((g) => g.cols);
 
@@ -59,9 +62,9 @@ const DataFlowDisplay = ({ nodes, edges = [], onClose, currentLanguage }) => {
                   <tr key={n} style={vide ? { color: '#aaa' } : undefined}>
                     <td style={stickyNo}>{n}</td>
                     <td style={stickyName}>{lab} <span style={{ color: '#999', fontSize: 10 }}>({nom})</span></td>
-                    <td style={{ ...cell, color: '#666', textAlign: 'center' }}>{unit}</td>
+                    <td style={{ ...cell, color: '#666', textAlign: 'center' }}>{unitLabelFor(unit, unitSystem)}</td>
                     {cols.map((c) => (
-                      <td key={c.id} style={{ ...cell, textAlign: 'right' }}>{fmtVal(c.values[i])}</td>
+                      <td key={c.id} style={{ ...cell, textAlign: 'right' }}>{fmtVal(toDisplay(c.values[i], unit, unitSystem))}</td>
                     ))}
                   </tr>
                 );

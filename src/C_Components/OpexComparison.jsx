@@ -5,6 +5,8 @@ import React, { useMemo } from 'react';
 import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
 import { CATS, getPrices, opexLine, sumOpex } from '../A_Transverse_fonction/digbil/opex';
 import { fmt, styles as S } from './SludgeCommon';
+import { useUnit } from '../context/UnitContext';
+import { toDisplay, unitLabelFor } from '../utils/unitsConv';
 
 const th = { textAlign: 'right', padding: '5px 10px', background: '#e8f5e9', fontSize: 12, borderBottom: '1px solid #c8e6c9' };
 const td = { textAlign: 'right', padding: '3px 10px', fontSize: 12, borderBottom: '1px solid #eee' };
@@ -12,6 +14,7 @@ export const lineChain = (line) => line.nodes.map((n) => nodeName(n.data?.label)
 
 /** Noms de ligne saisis, clés = id du premier nœud de la ligne. */
 export const OpexComparisonTable = ({ nodes, edges }) => {
+  const { unitSystem } = useUnit();
   const prices = getPrices();
   const lines = useMemo(() => buildLines(nodes, edges), [nodes, edges]);
   const res = lines.map((l) => opexLine(l, prices));
@@ -22,12 +25,12 @@ export const OpexComparisonTable = ({ nodes, edges }) => {
     ['Coût d\'exploitation', (o) => o.cout, 1],
     ['Recette biogaz', (o) => -o.recette, 0],
     ['Coût net', (o) => o.net, 1],
-    ['Coût net annuel [k€/an]', (o) => o.kEurAn, 1],
-    ['MS entrante [t/j]', (o) => o.msIn_t_j, 2],
-    ['Coût net / t MS entrante [€/t MS]', (o) => o.eurParTMS, 1],
+    [`Coût net annuel [${unitLabelFor('k€/an', unitSystem)}]`, (o) => o.kEurAn, 1],
+    [`MS entrante [${unitLabelFor('t/j', unitSystem)}]`, (o) => o.msIn_t_j, 2, 't/j'],
+    [`Coût net / ${unitSystem === 'US' ? 'ton' : 't'} MS entrante [${unitLabelFor('€/t', unitSystem)} MS]`, (o) => o.eurParTMS, 1, '€/t'],
     ['Électricité [kWh/j]', (o) => o.kWh, 2],
-    ['Méthane produit [Nm³/j]', (o) => o.methane, 2],
-    ['Gâteau évacué [t/j]', (o) => o.gateau_t_j, 2],
+    [`Méthane produit [${unitLabelFor('Nm³/j', unitSystem)}]`, (o) => o.methane, 2, 'Nm³/j'],
+    [`Gâteau évacué [${unitLabelFor('t/j', unitSystem)}]`, (o) => o.gateau_t_j, 2, 't/j'],
   ];
   if (!lines.length) return <div style={{ padding: 16 }}>Aucune ligne : ajouter des nodes au schéma.</div>;
   return (
@@ -35,7 +38,7 @@ export const OpexComparisonTable = ({ nodes, edges }) => {
       <table style={{ borderCollapse: 'collapse', width: '100%' }}>
         <thead>
           <tr>
-            <th style={{ ...th, textAlign: 'left' }}>€/j sauf indication</th>
+            <th style={{ ...th, textAlign: 'left' }}>{unitLabelFor('€/j', unitSystem)} sauf indication</th>
             {cols.map((c) => (
               <th key={c.key} style={{ ...th, minWidth: 150 }}>
                 {c.name}
@@ -52,12 +55,12 @@ export const OpexComparisonTable = ({ nodes, edges }) => {
           </tr>
         </thead>
         <tbody>
-          {rows.map(([lab, f, bold]) => (
+          {rows.map(([lab, f, bold, u]) => (
             <tr key={lab} style={bold === 1 ? { background: '#f1f8f1' } : undefined}>
               <td style={{ ...td, textAlign: 'left', fontWeight: bold === 1 ? 'bold' : 'normal' }}>{lab}</td>
               {cols.map((c) => {
                 const v = f(c.o);
-                return <td key={c.key} style={{ ...td, fontWeight: bold === 1 ? 'bold' : 'normal' }}>{v === null || v === undefined ? '—' : fmt(v)}</td>;
+                return <td key={c.key} style={{ ...td, fontWeight: bold === 1 ? 'bold' : 'normal' }}>{v === null || v === undefined ? '—' : fmt(toDisplay(v, u, unitSystem))}</td>;
               })}
             </tr>
           ))}

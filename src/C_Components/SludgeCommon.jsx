@@ -2,6 +2,9 @@
 // Composants UI partagés par les nodes de digestion anaérobie.
 import React from 'react';
 import { DISPLAY_ROWS, withRatios } from '../A_Transverse_fonction/digbil/sludgeState';
+import { useUnit } from '../context/UnitContext';
+import { toDisplay, fromDisplay, unitLabelFor } from '../utils/unitsConv';
+import { tr, trUnit, locale } from '../A_Transverse_fonction/digbil/i18n';
 
 export const fmt = (v, d = 1) => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
@@ -9,7 +12,7 @@ export const fmt = (v, d = 1) => {
   if (Math.abs(v) < 1e-9) return '0';
   const a = Math.abs(v);
   const dec = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? d : Math.max(d, 2);
-  return v.toLocaleString('fr-FR', { maximumFractionDigits: dec, minimumFractionDigits: 0 });
+  return v.toLocaleString(locale(), { maximumFractionDigits: dec, minimumFractionDigits: 0 });
 };
 
 export { getUpstream, getUpstreams, buildResult } from '../A_Transverse_fonction/digbil/result';
@@ -48,19 +51,19 @@ export const NodeShell = ({ title, subtitle, onSend, onGoBack, canSend = true, e
           <button style={{ ...S.btn, background: '#c62828', color: '#fff', marginBottom: names.length > 1 ? 8 : 0 }} onClick={onGoBack}>✕</button>
           {names.length > 1 && (
             <div style={{ display: 'flex', gap: 4, width: '100%' }}>
-              {names.map((n) => <button key={n} style={tabBtn(n)} onClick={() => setTab(n)}>{n}</button>)}
+              {names.map((n) => <button key={n} style={tabBtn(n)} onClick={() => setTab(n)}>{tr(n)}</button>)}
             </div>
           )}
         </div>
         <div style={S.body}>{tab === 'Design' ? children : extraTabs?.[tab]}</div>
         <div style={S.foot}>
-          <button style={{ ...S.btn, background: '#eee' }} onClick={onGoBack}>Annuler</button>
+          <button style={{ ...S.btn, background: '#eee' }} onClick={onGoBack}>{tr('Annuler')}</button>
           <button
             style={{ ...S.btn, background: canSend ? '#2e7d32' : '#9e9e9e', color: '#fff' }}
             disabled={!canSend}
             onClick={() => { onSend(); onGoBack(); }}
           >
-            ✔ Valider et retourner au flow
+            ✔ {tr('Valider et retourner au flow')}
           </button>
         </div>
       </div>
@@ -79,16 +82,20 @@ export const Warn = ({ children }) => <div style={S.warn}>{children}</div>;
 
 export const Grid = ({ children }) => <div style={S.grid}>{children}</div>;
 
-export const NumField = ({ label, value, onChange, unit, step = 'any', min }) => (
-  <label style={S.lab}>
-    <span>{label}{unit ? ` [${unit}]` : ''}</span>
-    <input
-      type="number" step={step} min={min} style={S.inp}
-      value={value === '' || value === null || value === undefined ? '' : value}
-      onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-    />
-  </label>
-);
+export const NumField = ({ label, value, onChange, unit, step = 'any', min }) => {
+  const { unitSystem } = useUnit();
+  const shown = toDisplay(value, unit, unitSystem);
+  return (
+    <label style={S.lab}>
+      <span>{label}{unit ? ` [${trUnit(unitLabelFor(unit, unitSystem))}]` : ''}</span>
+      <input
+        type="number" step={step} min={min} style={S.inp}
+        value={shown === '' || shown === null || shown === undefined ? '' : shown}
+        onChange={(e) => onChange(e.target.value === '' ? '' : fromDisplay(Number(e.target.value), unit, unitSystem))}
+      />
+    </label>
+  );
+};
 
 export const SelectField = ({ label, value, onChange, options }) => (
   <label style={S.lab}>
@@ -108,29 +115,35 @@ export const CheckField = ({ label, value, onChange }) => (
   </label>
 );
 
-export const KPI = ({ items }) => (
+export const KPI = ({ items }) => {
+  const { unitSystem } = useUnit();
+  return (
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
     {items.map(([k, v, u]) => (
       <div key={k} style={{ background: '#e8f5e9', borderRadius: 6, padding: '8px 14px', minWidth: 140 }}>
         <div style={{ fontSize: 11, color: '#2e7d32' }}>{k}</div>
-        <div style={{ fontSize: 17, fontWeight: 'bold', color: '#1b5e20' }}>{typeof v === 'number' ? fmt(v) : v}{u ? <span style={{ fontSize: 11, fontWeight: 'normal' }}> {u}</span> : null}</div>
+        <div style={{ fontSize: 17, fontWeight: 'bold', color: '#1b5e20' }}>{typeof v === 'number' ? fmt(toDisplay(v, u, unitSystem)) : v}{u ? <span style={{ fontSize: 11, fontWeight: 'normal' }}> {trUnit(unitLabelFor(u, unitSystem))}</span> : null}</div>
       </div>
     ))}
   </div>
-);
+  );
+};
 
 const th = { textAlign: 'right', padding: '4px 10px', background: '#e8f5e9', fontSize: 12, borderBottom: '1px solid #c8e6c9' };
 const td = { textAlign: 'right', padding: '3px 10px', fontSize: 12, borderBottom: '1px solid #eee' };
 
 /** Tableau de bilan : une colonne par flux (kg/j + g/L). */
 export const StreamsTable = ({ streams }) => {
+  const { unitSystem } = useUnit();
   const cols = streams.map((s) => ({ ...s, st: withRatios(s.state) }));
+  const dv = (v, u) => toDisplay(v, u, unitSystem);
+  const ul = (u) => trUnit(unitLabelFor(u, unitSystem));
   return (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ borderCollapse: 'collapse', width: '100%' }}>
         <thead>
           <tr>
-            <th style={{ ...th, textAlign: 'left' }}>Paramètre</th>
+            <th style={{ ...th, textAlign: 'left' }}>{tr('Paramètre')}</th>
             {cols.map((c) => (
               <th key={c.name} colSpan={2} style={{ ...th, textAlign: 'center' }}>{c.name}</th>
             ))}
@@ -139,32 +152,32 @@ export const StreamsTable = ({ streams }) => {
             <th style={{ ...th, textAlign: 'left' }} />
             {cols.map((c) => (
               <React.Fragment key={c.name}>
-                <th style={th}>kg/j</th>
-                <th style={th}>g/L</th>
+                <th style={th}>{ul('kg/j')}</th>
+                <th style={th}>{ul('g/L')}</th>
               </React.Fragment>
             ))}
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style={{ ...td, textAlign: 'left', fontWeight: 'bold' }}>Débit [m³/j]</td>
+            <td style={{ ...td, textAlign: 'left', fontWeight: 'bold' }}>{tr('Débit')} [{ul('m³/j')}]</td>
             {cols.map((c) => (
-              <td key={c.name} colSpan={2} style={{ ...td, fontWeight: 'bold', textAlign: 'center' }}>{fmt(c.st.V)}</td>
+              <td key={c.name} colSpan={2} style={{ ...td, fontWeight: 'bold', textAlign: 'center' }}>{fmt(dv(c.st.V, 'm³/j'))}</td>
             ))}
           </tr>
           {DISPLAY_ROWS.map(([k, fr]) => (
             <tr key={k}>
-              <td style={{ ...td, textAlign: 'left' }}>{fr}</td>
+              <td style={{ ...td, textAlign: 'left' }}>{tr(fr)}</td>
               {cols.map((c) => (
                 <React.Fragment key={c.name}>
-                  <td style={td}>{fmt(c.st[k])}</td>
-                  <td style={{ ...td, color: '#666' }}>{fmt(c.st[`c_${k}`])}</td>
+                  <td style={td}>{fmt(dv(c.st[k], 'kg/j'))}</td>
+                  <td style={{ ...td, color: '#666' }}>{fmt(dv(c.st[`c_${k}`], 'g/L'))}</td>
                 </React.Fragment>
               ))}
             </tr>
           ))}
           <tr>
-            <td style={{ ...td, textAlign: 'left' }}>MV / MS [%]</td>
+            <td style={{ ...td, textAlign: 'left' }}>{tr('MV / MS')} [%]</td>
             {cols.map((c) => (
               <td key={c.name} colSpan={2} style={{ ...td, textAlign: 'center' }}>{fmt(c.st.MVsurMS * 100)}</td>
             ))}

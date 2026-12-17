@@ -5,9 +5,12 @@ import CountryDropdown from './C_Components/input_retro_double_deroulant';
 import { updateOpexData, DEFAULT_OPEX_DATA } from './A_Transverse_fonction/opexDataService';
 import { getOPEXTranslations } from './OPEX_traduction';
 import { getLanguageCode } from './F_Gestion_Langues/Fonction_Traduction';
+import { useUnit } from './context/UnitContext';
+import { currencyFor } from './utils/unitsConv';
 import { PRICE_DEFAULTS, PRICE_LABELS, getPrices, setPrices } from './A_Transverse_fonction/digbil/opex';
 
 const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
+  const { unitSystem } = useUnit();
   
   const languageCode = getLanguageCode(currentLanguage);
   const t = getOPEXTranslations(languageCode);
@@ -997,13 +1000,13 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
 
           {activeTab === 11 && (
             <div>
-              <h2 style={styles.sectionTitle}>💶 Prix unitaires — digestion anaérobie</h2>
+              <h2 style={styles.sectionTitle}>💶 {unitSystem === 'US' ? '(US $) ' : ''}Prix unitaires — digestion anaérobie</h2>
               <div style={getFormGridStyle()}>
                 {Object.entries(PRICE_LABELS).map(([k, [lab, unit]]) => (
                   <InputField
                     key={k}
                     label={lab}
-                    unit={`[${unit}]`}
+                    unit={`[${currencyFor(unit, unitSystem)}]`}
                     value={digPrices[k]}
                     onChange={(e) => setDigPrices({ ...digPrices, [k]: e.target.value === '' ? '' : Number(e.target.value) })}
                   />

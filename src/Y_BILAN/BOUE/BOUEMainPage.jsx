@@ -5,6 +5,9 @@ import { NodeShell, Card, KPI, StreamsTable, useParams, styles, Warn } from '../
 import { SLUDGE_PRESETS, SLUDGE_TYPE_NAMES } from '../../A_Transverse_fonction/digbil/sludgeTypes';
 import { computeNode, NODE_DEFAULTS } from '../../A_Transverse_fonction/digbil/nodeModels';
 import { makeTabs } from '../../C_Components/nodeTabs';
+import { useUnit } from '../../context/UnitContext';
+import { toDisplay, fromDisplay, unitLabelFor } from '../../utils/unitsConv';
+import { tr, trUnit } from '../../A_Transverse_fonction/digbil/i18n';
 
 const FIELDS = [
   ['MEST', 'Flux de MES [kg/j]'],
@@ -30,6 +33,7 @@ const DEFAULTS = NODE_DEFAULTS.BOUE;
 
 const BOUEMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const [p, , setP] = useParams(nodeData, DEFAULTS);
+  const { unitSystem } = useUnit();
 
   const setS = (i, patch) => setP((prev) => ({ ...prev, sludges: prev.sludges.map((s, k) => (k === i ? { ...s, ...patch } : s)) }));
   const applyPreset = (i, name) => setS(i, { preset: name, ...SLUDGE_PRESETS[name] });
@@ -39,66 +43,72 @@ const BOUEMainPage = ({ title, nodeData, nodeId, onSendData, onGoBack }) => {
   const send = () => onSendData({ result: out.result, inputData: p });
 
   const streams = [
-    ...perSludge.map((s, i) => (s ? { name: `Boue ${i + 1}`, state: s } : null)).filter(Boolean),
-    { name: 'Mélange', state: mix.state },
+    ...perSludge.map((s, i) => (s ? { name: tr('Boue {0}', i + 1), state: s } : null)).filter(Boolean),
+    { name: tr('Mélange'), state: mix.state },
   ];
 
   return (
-    <NodeShell title={`${title} — Boues d'entrée`} subtitle="Mélange de 1 à 4 boues (valeurs par défaut : feuille P-Input)" onSend={send} onGoBack={onGoBack} canSend={mix.state.V > 0} extraTabs={out.ok ? makeTabs('BOUE', out.result, p, setP) : undefined}>
-      {mix.state.V <= 0 && <Warn>Renseigner au moins une boue active avec un flux de MES et une concentration &gt; 0.</Warn>}
-      <KPI items={[['Débit mélange', mix.state.V, 'm³/j'], ['MES', mix.state.MES, 'kg/j'], ['MS', mix.state.MS, 'kg/j'], ['MV / MS', (mix.state.MS ? (mix.state.MV / mix.state.MS) * 100 : 0), '%']]} />
-      <Card title="Caractéristiques des boues">
+    <NodeShell title={`${title} — ${tr("Boues d'entrée")}`} subtitle={tr('Mélange de 1 à 4 boues (valeurs par défaut : feuille P-Input)')} onSend={send} onGoBack={onGoBack} canSend={mix.state.V > 0} extraTabs={out.ok ? makeTabs('BOUE', out.result, p, setP) : undefined}>
+      {mix.state.V <= 0 && <Warn>{tr('Renseigner au moins une boue active avec un flux de MES et une concentration > 0.')}</Warn>}
+      <KPI items={[[tr('Débit mélange'), mix.state.V, 'm³/j'], [tr('MES'), mix.state.MES, 'kg/j'], [tr('MS'), mix.state.MS, 'kg/j'], [tr('MV / MS'), (mix.state.MS ? (mix.state.MV / mix.state.MS) * 100 : 0), '%']]} />
+      <Card title={tr('Caractéristiques des boues')}>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', fontSize: 12 }}>Paramètre</th>
+                <th style={{ textAlign: 'left', fontSize: 12 }}>{tr('Paramètre')}</th>
                 {p.sludges.map((s, i) => (
                   <th key={i} style={{ fontSize: 12 }}>
-                    <label><input type="checkbox" checked={s.active} onChange={(e) => setS(i, { active: e.target.checked })} /> Boue {i + 1}</label>
+                    <label><input type="checkbox" checked={s.active} onChange={(e) => setS(i, { active: e.target.checked })} /> {tr('Boue {0}', i + 1)}</label>
                   </th>
                 ))}
               </tr>
               <tr>
-                <td style={{ fontSize: 12 }}>Préréglage</td>
+                <td style={{ fontSize: 12 }}>{tr('Préréglage')}</td>
                 {p.sludges.map((s, i) => (
                   <td key={i}>
                     <select style={styles.inp} value={s.preset} disabled={!s.active} onChange={(e) => applyPreset(i, e.target.value)}>
-                      {Object.keys(SLUDGE_PRESETS).map((n) => <option key={n}>{n}</option>)}
+                      {Object.keys(SLUDGE_PRESETS).map((n) => <option key={n} value={n}>{tr(n)}</option>)}
                     </select>
                   </td>
                 ))}
               </tr>
               <tr>
-                <td style={{ fontSize: 12 }}>Type (hydrolyse / solubilisation)</td>
+                <td style={{ fontSize: 12 }}>{tr('Type (hydrolyse / solubilisation)')}</td>
                 {p.sludges.map((s, i) => (
                   <td key={i}>
                     <select style={styles.inp} value={s.type} disabled={!s.active} onChange={(e) => setS(i, { type: e.target.value })}>
-                      {SLUDGE_TYPE_NAMES.map((n) => <option key={n}>{n}</option>)}
+                      {SLUDGE_TYPE_NAMES.map((n) => <option key={n} value={n}>{tr(n)}</option>)}
                     </select>
                   </td>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {FIELDS.map(([k, lab]) => (
+              {FIELDS.map(([k, lab]) => {
+                const um = /^(.*) \[([^\]]+)\]$/.exec(lab);
+                const unit = um ? um[2] : '';
+                const name = um ? tr(lab).replace(/ \[[^\]]*\]$/, '') : tr(lab);
+                const uLab = unit ? ` [${trUnit(unitLabelFor(unit, unitSystem))}]` : '';
+                return (
                 <tr key={k}>
-                  <td style={{ fontSize: 12, padding: '2px 8px 2px 0' }}>{lab}</td>
+                  <td style={{ fontSize: 12, padding: '2px 8px 2px 0' }}>{name}{uLab}</td>
                   {p.sludges.map((s, i) => (
                     <td key={i}>
                       <input
                         type="number" step="any" style={{ ...styles.inp, width: 120 }} disabled={!s.active}
-                        value={s[k] ?? ''} onChange={(e) => setS(i, { [k]: e.target.value === '' ? '' : Number(e.target.value) })}
+                        value={toDisplay(s[k], unit, unitSystem) ?? ''} onChange={(e) => setS(i, { [k]: e.target.value === '' ? '' : fromDisplay(Number(e.target.value), unit, unitSystem) })}
                       />
                     </td>
                   ))}
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
       </Card>
-      <Card title="Bilan matière"><StreamsTable streams={streams} /></Card>
+      <Card title={tr('Bilan matière')}><StreamsTable streams={streams} /></Card>
     </NodeShell>
   );
 };

@@ -1,5 +1,6 @@
 // OPEX des nodes de digestion anaérobie : modèle pur, en €/j (les flux du bilan sont en kg/j et m3/j).
 import { stripUp } from './result.js';
+import { tr } from './i18n.js';
 
 export const PRICE_DEFAULTS = {
   elec: 0.12,        // €/kWh électrique
@@ -78,8 +79,8 @@ export const RDT_POMPE = 0.4;
 export const pumpFields = (label) => {
   const g = PUMPS[label] || [];
   if (!g.length) return [];
-  return [['rdtPompe', 'Rendement global des pompes', '-', RDT_POMPE],
-    ...g.flatMap(([id, lib, , nb, P, h]) => [[`${id}_nb`, `${lib} — nombre`, 'u', nb], [`${id}_P`, `${lib} — pression de refoulement`, 'mCE', P], [`${id}_h`, `${lib} — durée de marche`, 'h/j', h]])];
+  return [['rdtPompe', tr('Rendement global des pompes'), '-', RDT_POMPE],
+    ...g.flatMap(([id, lib, , nb, P, h]) => [[`${id}_nb`, tr('{0} — nombre', tr(lib)), 'u', nb], [`${id}_P`, tr('{0} — pression de refoulement', tr(lib)), 'mCE', P], [`${id}_h`, tr('{0} — durée de marche', tr(lib)), 'h/j', h]])];
 };
 
 // Pertes thermiques de l'enceinte, kWh/(m³·j), selon climat et isolation (wwtp, digestion.js)
@@ -126,35 +127,35 @@ export function opexNode(label, result, userParams, prices = PRICE_DEFAULTS) {
   (PUMPS[label] || []).forEach(([id, lib, flow]) => {
     const V = flow === 'in' ? Vin : Vout;
     const nb = Math.max(1, num(prm[`${id}_nb`], 1)), P = num(prm[`${id}_P`], 0), h = Math.max(0.1, num(prm[`${id}_h`], 24));
-    elec(`${lib} (${nb} × ${fmtQ(V / h / nb)} m³/h, ${P} mCE)`, (V * 9.81 * P) / (3600 * rdtP));
+    elec(`${tr(lib)} (${nb} × ${fmtQ(V / h / nb)} m³/h, ${P} mCE)`, (V * 9.81 * P) / (3600 * rdtP));
   });
   switch (label) {
     case 'MELANGE':
       break;
     case 'EPAISSISSEMENT':
     case 'DESHYDRATATION':
-      elec('Énergie du procédé', num(prm.kWh_tMS, 0) * msIn_t);
-      add('polymere', 'Polymère', d.polyMass_kg_j || 0, 'kg/j', prices.polymere, '€/kg');
+      elec(tr('Énergie du procédé'), num(prm.kWh_tMS, 0) * msIn_t);
+      add('polymere', tr('Polymère'), d.polyMass_kg_j || 0, 'kg/j', prices.polymere, '€/kg');
       if (label === 'DESHYDRATATION') {
         out.gateau_t_j = result.state.V * num(prm.densiteGateau, 1.05);
-        add('evacuation', 'Évacuation du gâteau', out.gateau_t_j, 't/j', prices.evacuation, '€/t');
+        add('evacuation', tr('Évacuation du gâteau'), out.gateau_t_j, 't/j', prices.evacuation, '€/t');
       }
       break;
     case 'BIOTHELYS':
     case 'EXELYS':
-      elec('Énergie du procédé', num(prm.kWh_tMS, 0) * msIn_t);
-      add('vapeur', 'Vapeur vive', result.steam_m3_j || 0, 't/j', prices.vapeur, '€/t');
+      elec(tr('Énergie du procédé'), num(prm.kWh_tMS, 0) * msIn_t);
+      add('vapeur', tr('Vapeur vive'), result.steam_m3_j || 0, 't/j', prices.vapeur, '€/t');
       break;
     case 'DIGESTION_MESO':
     case 'DIGESTION_THERMO': {
       const V = d.volDigesteur_m3 || 0;
       const nb = Math.max(1, num(prm.nbDig, 1)), H = Math.max(1, num(prm.hauteur, 10));
       // agitation
-      if (prm.agitation === 'mecanique') elec('Agitation mécanique', (W_AGIT_MECA * V * 24) / 1000);
-      else if (prm.agitation === 'recirculation') elec('Agitation par recirculation de boue', (num(prm.txRecirc, 5) * V * 9.81 * 5) / (3600 * rdtP));
+      if (prm.agitation === 'mecanique') elec(tr('Agitation mécanique'), (W_AGIT_MECA * V * 24) / 1000);
+      else if (prm.agitation === 'recirculation') elec(tr('Agitation par recirculation de boue'), (num(prm.txRecirc, 5) * V * 9.81 * 5) / (3600 * rdtP));
       else {
         const section = V / H; // m² de section totale
-        elec('Agitation par recirculation de biogaz', (SURPRESSEUR * BRASSAGE * section * (H + 2) * 24) / 1000);
+        elec(tr('Agitation par recirculation de biogaz'), (SURPRESSEUR * BRASSAGE * section * (H + 2) * 24) / 1000);
       }
       // chaleur : pertes de l'enceinte + chauffage des boues
       const Tdig = d.T_dig ?? 36;
@@ -162,10 +163,10 @@ export function opexNode(label, result, userParams, prices = PRICE_DEFAULTS) {
       const rdtC = Math.max(0.1, num(prm.rdtChauffage, 0.85));
       const pertes = ((PERTES[prm.climat] || PERTES.tempere)[prm.isolation === 'non' ? 'non' : 'oui'] * V) / rdtC;
       const chauffage = Math.max(0, (Vin * 1000 * 4.18 * (Tdig - Tin)) / 3600) / rdtC;
-      add('chaleur', `Chauffage ${Math.round(Tin)} → ${Math.round(Tdig)} °C`, chauffage, 'kWh th/j', prices.chaleur, '€/kWh');
-      add('chaleur', `Pertes de l'enceinte (${nb} dig. de ${fmtQ(V / nb)} m³)`, pertes, 'kWh th/j', prices.chaleur, '€/kWh');
+      add('chaleur', tr('Chauffage {0} → {1} °C', Math.round(Tin), Math.round(Tdig)), chauffage, 'kWh th/j', prices.chaleur, '€/kWh');
+      add('chaleur', tr("Pertes de l'enceinte ({0} dig. de {1} m³)", nb, fmtQ(V / nb)), pertes, 'kWh th/j', prices.chaleur, '€/kWh');
       add('fecl3', 'FeCl3', d.FeCl3_kg_j || 0, 'kg/j', prices.fecl3, '€/kg');
-      add('eau', 'Eau de dilution', d.dilution_m3_j || 0, 'm³/j', prices.eau, '€/m³');
+      add('eau', tr('Eau de dilution'), d.dilution_m3_j || 0, 'm³/j', prices.eau, '€/m³');
       // biogaz valorisé
       out.methane = d.biogas?.methane_Nm3_j || 0;
       const CH4 = out.methane * Math.min(1, Math.max(0, num(prm.partValorisee, 1)));
@@ -174,12 +175,12 @@ export function opexNode(label, result, userParams, prices = PRICE_DEFAULTS) {
       if (prm.valorisation === 'cogeneration') {
         const el = CH4 * PCI_CH4 * num(prm.rdtElecCogen, 0.38);
         const th = Math.min(besoin, CH4 * PCI_CH4 * num(prm.rdtThCogen, 0.45));
-        rec('Électricité de cogénération', el, 'kWh/j', prices.elec, '€/kWh');
-        rec('Chaleur de cogénération valorisée (plafonnée au besoin)', th, 'kWh th/j', prices.chaleur, '€/kWh');
+        rec(tr('Électricité de cogénération'), el, 'kWh/j', prices.elec, '€/kWh');
+        rec(tr('Chaleur de cogénération valorisée (plafonnée au besoin)'), th, 'kWh th/j', prices.chaleur, '€/kWh');
       } else if (prm.valorisation === 'chaudiere') {
-        rec('Chaleur de chaudière biogaz valorisée (plafonnée au besoin)', Math.min(besoin, CH4 * PCI_CH4 * num(prm.rdtChaudiere, 0.9)), 'kWh th/j', prices.chaleur, '€/kWh');
+        rec(tr('Chaleur de chaudière biogaz valorisée (plafonnée au besoin)'), Math.min(besoin, CH4 * PCI_CH4 * num(prm.rdtChaudiere, 0.9)), 'kWh th/j', prices.chaleur, '€/kWh');
       } else if (prm.valorisation === 'injection') {
-        rec('CH4 vendu', CH4, 'Nm³/j', prices.methane, '€/Nm³');
+        rec(tr('CH4 vendu'), CH4, 'Nm³/j', prices.methane, '€/Nm³');
       }
       break;
     }
