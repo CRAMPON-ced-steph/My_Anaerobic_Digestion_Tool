@@ -2,6 +2,9 @@
 export const sidebarTranslations = {
   fr: {
     anaerobicDigestion: 'Digestion anaérobie',
+    sectionInput: 'Entrée',
+    sectionSludgeTreatment: 'Épaississement / déshydratation',
+    sectionTHP: 'Hydrolyse thermique (THP)',
     addBoue: 'Boue',
     addEpaississement: 'Épaississement',
     addMelange: 'Mélange de flux',
@@ -49,6 +52,9 @@ export const sidebarTranslations = {
   },
   en: {
     anaerobicDigestion: 'Anaerobic digestion',
+    sectionInput: 'Input',
+    sectionSludgeTreatment: 'Thickening / dewatering',
+    sectionTHP: 'Thermal hydrolysis process (THP)',
     addBoue: 'Sludge',
     addEpaississement: 'Thickening',
     addMelange: 'Stream mixer',
@@ -96,6 +102,9 @@ export const sidebarTranslations = {
   },
   es: {
     anaerobicDigestion: 'Digestión anaerobia',
+    sectionInput: 'Entrada',
+    sectionSludgeTreatment: 'Espesamiento / deshidratación',
+    sectionTHP: 'Hidrólisis térmica (THP)',
     addBoue: 'Lodo',
     addEpaississement: 'Espesamiento',
     addMelange: 'Mezcla de flujos',
@@ -143,6 +152,9 @@ export const sidebarTranslations = {
   },
   de: {
     anaerobicDigestion: 'Anaerobe Faulung',
+    sectionInput: 'Eingang',
+    sectionSludgeTreatment: 'Eindickung / Entwässerung',
+    sectionTHP: 'Thermische Hydrolyse (THP)',
     addBoue: 'Schlamm',
     addEpaississement: 'Eindickung',
     addMelange: 'Strommischer',
@@ -190,6 +202,9 @@ export const sidebarTranslations = {
   },
   it: {
     anaerobicDigestion: 'Digestione anaerobica',
+    sectionInput: 'Ingresso',
+    sectionSludgeTreatment: 'Ispessimento / disidratazione',
+    sectionTHP: 'Idrolisi termica (THP)',
     addBoue: 'Fango',
     addEpaississement: 'Ispessimento',
     addMelange: 'Miscela di flussi',
@@ -237,6 +252,9 @@ export const sidebarTranslations = {
   },
   pt: {
     anaerobicDigestion: 'Digestão anaeróbia',
+    sectionInput: 'Entrada',
+    sectionSludgeTreatment: 'Espessamento / desidratação',
+    sectionTHP: 'Hidrólise térmica (THP)',
     addBoue: 'Lodo',
     addEpaississement: 'Espessamento',
     addMelange: 'Mistura de fluxos',
@@ -284,6 +302,9 @@ export const sidebarTranslations = {
   },
   ar: {
     anaerobicDigestion: 'الهضم اللاهوائي',
+    sectionInput: 'المدخل',
+    sectionSludgeTreatment: 'التكثيف / نزع الماء',
+    sectionTHP: 'التحلل المائي الحراري (THP)',
     addBoue: 'الحمأة',
     addEpaississement: 'التكثيف',
     addMelange: 'خلط التدفقات',
@@ -331,6 +352,9 @@ export const sidebarTranslations = {
   },
   ru: {
     anaerobicDigestion: 'Анаэробное сбраживание',
+    sectionInput: 'Вход',
+    sectionSludgeTreatment: 'Сгущение / обезвоживание',
+    sectionTHP: 'Термический гидролиз (THP)',
     addBoue: 'Осадок',
     addEpaississement: 'Уплотнение',
     addMelange: 'Смешение потоков',
@@ -378,6 +402,9 @@ export const sidebarTranslations = {
   },
   ja: {
     anaerobicDigestion: '嫌気性消化',
+    sectionInput: '入力',
+    sectionSludgeTreatment: '濃縮・脱水',
+    sectionTHP: '熱加水分解プロセス (THP)',
     addBoue: '汚泥',
     addEpaississement: '濃縮',
     addMelange: '流れの混合',
@@ -425,6 +452,9 @@ export const sidebarTranslations = {
   },
   zh: {
     anaerobicDigestion: '厌氧消化',
+    sectionInput: '输入',
+    sectionSludgeTreatment: '浓缩 / 脱水',
+    sectionTHP: '热水解工艺 (THP)',
     addBoue: '污泥',
     addEpaississement: '浓缩',
     addMelange: '流股混合',

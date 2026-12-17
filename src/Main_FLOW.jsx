@@ -161,12 +161,12 @@ function Flow() {
     // Chaîne de digestion anaérobie
     'BOUE':             { background: '#6d4c41', color: '#fff' },
     'EPAISSISSEMENT':   { background: '#2e7d32', color: '#fff' },
-    'MELANGE':          { background: '#8e24aa', color: '#fff' },
+    'MELANGE':          { background: '#2e7d32', color: '#fff' },
     'BIOTHELYS':        { background: '#e53935', color: '#fff' },
     'EXELYS':           { background: '#e53935', color: '#fff' },
     'DIGESTION_MESO':   { background: '#1e88e5', color: '#fff' },
-    'DIGESTION_THERMO': { background: '#fb8c00', color: '#fff' },
-    'DESHYDRATATION':   { background: '#757575', color: '#fff' },
+    'DIGESTION_THERMO': { background: '#1e88e5', color: '#fff' },
+    'DESHYDRATATION':   { background: '#2e7d32', color: '#fff' },
   };
 
   const onAddNode = useCallback(

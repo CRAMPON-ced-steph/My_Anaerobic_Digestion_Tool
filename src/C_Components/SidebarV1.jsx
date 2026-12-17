@@ -79,24 +79,26 @@ const Sidebar = ({ onAddNode, currentLanguage = 'fr' }) => {
     </div>
   );
 
+  const green = { nodeColor: '#2e7d32', nodeHoverColor: '#1b5e20', nodeTextColor: '#fff' };
   const sections = [
-    {
-      key: 'Sludge_line',
-      title: t.anaerobicDigestion,
-      nodeColor: '#2e7d32',
-      nodeHoverColor: '#1b5e20',
-      nodeTextColor: '#fff',
+    { key: 'Input', title: t.sectionInput, nodeColor: '#6d4c41', nodeHoverColor: '#4e342e', nodeTextColor: '#fff',
+      items: [{ id: 'BOUE', label: t.addBoue }] },
+    { key: 'Thickening_dewatering', title: t.sectionSludgeTreatment, ...green,
       items: [
-        { id: 'BOUE', label: t.addBoue },
         { id: 'EPAISSISSEMENT', label: t.addEpaississement },
         { id: 'MELANGE', label: t.addMelange },
-        { id: 'BIOTHELYS', label: t.addBiothelys },
-        { id: 'EXELYS', label: t.addExelys },
+        { id: 'DESHYDRATATION', label: t.addDeshydratation },
+      ] },
+    { key: 'Anaerobic_digestion', title: t.anaerobicDigestion, nodeColor: '#1e88e5', nodeHoverColor: '#1565c0', nodeTextColor: '#fff',
+      items: [
         { id: 'DIGESTION_MESO', label: t.addDigestionMeso },
         { id: 'DIGESTION_THERMO', label: t.addDigestionThermo },
-        { id: 'DESHYDRATATION', label: t.addDeshydratation },
-      ],
-    },
+      ] },
+    { key: 'THP', title: t.sectionTHP, nodeColor: '#e53935', nodeHoverColor: '#b71c1c', nodeTextColor: '#fff',
+      items: [
+        { id: 'BIOTHELYS', label: t.addBiothelys },
+        { id: 'EXELYS', label: t.addExelys },
+      ] },
   ];
 
   return (
