@@ -103,7 +103,7 @@ export const OpexTab = ({ label, result, params }) => {
       {result?.state ? (
         opex.lignes.length ? <OpexBlock label={label} result={result} userParams={params} /> : <div style={{ fontSize: 13 }}>Ce node ne génère pas de coût propre.</div>
       ) : <div style={{ fontSize: 13 }}>Calculer le node pour estimer son OPEX.</div>}
-      <div style={{ fontSize: 11, color: '#666', marginTop: 8 }}>Prix unitaires : bouton « 💶 Prix OPEX » du flow. Pompes, thermique et biogaz : onglet Équipements.</div>
+      <div style={{ fontSize: 11, color: '#666', marginTop: 8 }}>Prix unitaires : menu « Open OPEX » (onglet Digestion anaérobie). Pompes, thermique et biogaz : onglet Équipements.</div>
     </Card>
   );
 };

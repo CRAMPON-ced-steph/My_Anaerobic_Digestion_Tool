@@ -1,106 +1,78 @@
-import React from 'react';
+/* eslint-disable react/prop-types */
+// « Show combined data » : matrices du bilan matière (57 lignes du classeur DigBil, numérotation conservée)
+// de chaque node calculé, une colonne par node, regroupées par ligne de process.
+import React, { useMemo } from 'react';
+import { buildLines, lineLabel } from '../A_Transverse_fonction/digbil/lines';
+import { MATRIX_ROWS, matrixColumns } from '../A_Transverse_fonction/digbil/matrix';
 
-const DataFlowDisplay = ({ nodes, onClose }) => {
-  // Filter nodes that have dataFlow in their result
-  const nodesWithDataFlow = nodes.filter(node => node.data?.result?.dataFlow);
+const fmtVal = (v) => {
+  if (v === null || v === undefined) return '—';
+  if (Math.abs(v) < 1e-9) return '0';
+  return v.toLocaleString('fr-FR', { maximumSignificantDigits: 5 });
+};
 
-  // Merge all dataFlow objects into a single array
-  const mergedDataFlow = nodesWithDataFlow.map(node => ({
-nodeId: node.id,
-    nodeName: node.data.label,
-  //  nodeName: nextNodeLabel,// || node.data.label,
-    ...node.data.result.dataFlow
-  }));
+const cell = { padding: '4px 8px', border: '1px solid #ddd', fontSize: 12 };
+const stickyNo = { ...cell, position: 'sticky', left: 0, background: '#f4f4f4', zIndex: 1, textAlign: 'right', fontWeight: 'bold', minWidth: 30 };
+const stickyName = { ...cell, position: 'sticky', left: 40, background: '#f8f8f8', zIndex: 1, whiteSpace: 'nowrap' };
 
-  // Get all unique keys from all dataFlow objects
-  const allKeys = [...new Set(mergedDataFlow.flatMap(Object.keys))];
-  
-  //              {data.nodeName} (ID: {data.nodeId})
+const DataFlowDisplay = ({ nodes, edges = [], onClose }) => {
+  const groups = useMemo(() => matrixColumns(buildLines(nodes, edges), lineLabel), [nodes, edges]);
+  const cols = groups.flatMap((g) => g.cols);
+
   return (
-    <div style={{ padding: '20px', maxWidth: '100%', overflowX: 'auto', position: 'relative' }}>
+    <div style={{ padding: 20, maxWidth: '100%', overflow: 'auto', position: 'relative', boxSizing: 'border-box' }}>
       {onClose && (
         <button
           onClick={onClose}
           title="Fermer"
-          style={{
-            position: 'absolute',
-            top: '16px',
-            right: '16px',
-            width: '26px',
-            height: '26px',
-            lineHeight: '24px',
-            textAlign: 'center',
-            padding: 0,
-            background: 'rgba(0,0,0,0.08)',
-            color: '#555',
-            border: 'none',
-            borderRadius: '50%',
-            cursor: 'pointer',
-            fontSize: '16px',
-            fontWeight: 'bold',
-          }}
-          onMouseEnter={(e) => (e.target.style.background = 'rgba(0,0,0,0.2)')}
-          onMouseLeave={(e) => (e.target.style.background = 'rgba(0,0,0,0.08)')}
+          style={{ position: 'absolute', top: 16, right: 16, width: 26, height: 26, lineHeight: '24px', textAlign: 'center', padding: 0, background: 'rgba(0,0,0,0.08)', color: '#555', border: 'none', borderRadius: '50%', cursor: 'pointer', fontSize: 16, fontWeight: 'bold' }}
         >
           ×
         </button>
       )}
-      <h2>Combined DataFlow Information</h2>
-      <table style={{ 
-        width: '100%', 
-        borderCollapse: 'collapse',
-        fontSize: '12px',
-        backgroundColor: 'white',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
-      }}>
-        <thead>
-          <tr>
-            <th style={{ 
-              padding: '8px',
-              backgroundColor: '#f4f4f4',
-              border: '1px solid #ddd',
-              position: 'sticky',
-              top: 0
-            }}>Parameter</th>
-            {mergedDataFlow.map((data, index) => (
-              <th key={index} style={{ 
-                padding: '8px',
-                backgroundColor: '#f4f4f4',
-                border: '1px solid #ddd',
-                position: 'sticky',
-                top: 0
-              }}>
-                {data.nodeName}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {allKeys.map((key, index) => (
-            <tr key={index}>
-              <td style={{ 
-                padding: '8px',
-                border: '1px solid #ddd',
-                backgroundColor: '#f8f8f8',
-                fontWeight: 'bold'
-              }}>{key}</td>
-              {mergedDataFlow.map((data, dataIndex) => (
-                <td key={dataIndex} style={{ 
-                  padding: '8px',
-                  border: '1px solid #ddd',
-                  textAlign: 'right'
-                }}>
-                  {data[key] !== undefined ? 
-                    (typeof data[key] === 'number' ? 
-                      data[key].toFixed(2) : 
-                      data[key].toString()
-                    ) : '-'}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <h2 style={{ marginTop: 0 }}>Données combinées — matrices du bilan matière</h2>
+      {cols.length === 0 ? (
+        <p style={{ color: '#888' }}>Aucun node calculé. Lancer « ⚙ Calc. All » ou ouvrir un node puis « Retour au schéma ».</p>
+      ) : (
+        <>
+          <table style={{ borderCollapse: 'collapse', backgroundColor: 'white', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
+            <thead>
+              <tr>
+                <th style={{ ...stickyNo, top: 0 }} rowSpan={2}>N°</th>
+                <th style={{ ...stickyName, top: 0, textAlign: 'left' }} rowSpan={2}>Paramètre (nom dans le classeur)</th>
+                <th style={{ ...cell, background: '#f4f4f4' }} rowSpan={2}>Unité</th>
+                {groups.map((g) => (
+                  <th key={g.name} colSpan={g.cols.length} style={{ ...cell, background: '#c8e6c9', color: '#1b5e20' }}>{g.name}</th>
+                ))}
+              </tr>
+              <tr>
+                {cols.map((c) => (
+                  <th key={c.id} style={{ ...cell, background: c.secondary ? '#fff8e1' : '#f4f4f4', whiteSpace: 'nowrap' }}>{c.title}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {MATRIX_ROWS.map(([n, nom, lab, unit], i) => {
+                const vide = cols.every((c) => c.values[i] === null);
+                return (
+                  <tr key={n} style={vide ? { color: '#aaa' } : undefined}>
+                    <td style={stickyNo}>{n}</td>
+                    <td style={stickyName}>{lab} <span style={{ color: '#999', fontSize: 10 }}>({nom})</span></td>
+                    <td style={{ ...cell, color: '#666', textAlign: 'center' }}>{unit}</td>
+                    {cols.map((c) => (
+                      <td key={c.id} style={{ ...cell, textAlign: 'right' }}>{fmtVal(c.values[i])}</td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p style={{ fontSize: 11, color: '#777', maxWidth: 720 }}>
+            Numérotation = lignes de la matrice du classeur 131002_My_DigBil. « — » : ligne d&apos;entrée du classeur que le modèle ne porte pas (DBO, fractions de P, fibres/lipides/glucides/protides…).
+            Les lignes « _h » (sortie d&apos;hydrolyse dans le classeur) reprennent les valeurs du flux affiché. Colonnes jaunes : flux secondaires du node (centrat, entrée du digesteur).
+          </p>
+        </>
+      )}
     </div>
   );
 };

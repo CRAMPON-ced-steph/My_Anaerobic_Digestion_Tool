@@ -5,6 +5,7 @@ import CountryDropdown from './C_Components/input_retro_double_deroulant';
 import { updateOpexData, DEFAULT_OPEX_DATA } from './A_Transverse_fonction/opexDataService';
 import { getOPEXTranslations } from './OPEX_traduction';
 import { getLanguageCode } from './F_Gestion_Langues/Fonction_Traduction';
+import { PRICE_DEFAULTS, PRICE_LABELS, getPrices, setPrices } from './A_Transverse_fonction/digbil/opex';
 
 const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
   
@@ -46,6 +47,9 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
       return defaultValue;
     }
   };
+
+  // Prix unitaires de l'OPEX de digestion (localStorage dig_opex_prices, enregistrés avec « Enregistrer »)
+  const [digPrices, setDigPrices] = useState(getPrices());
 
   // State management
   const [activeTab, setActiveTab] = useState(loadFromLocalStorage('opex_activeTab', defaultValues.activeTab));
@@ -132,7 +136,8 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
     { id: 7, title: t.water || "Eau", icon: '💙' },
     { id: 8, title: t.byproducts || "Sous-produits", icon: '♻️' },
     { id: 9, title: t.fuel || "Fuel", icon: '🛢️' },
-    { id: 10, title: t.reagents || "Reagents", icon: '🧪' }
+    { id: 10, title: t.reagents || "Reagents", icon: '🧪' },
+    { id: 11, title: 'Digestion anaérobie', icon: '💶' }
   ];
 
   // Air compressor power ratio mapping
@@ -282,6 +287,7 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
   };
 
   const handleReset = () => {
+    localStorage.removeItem('dig_opex_prices');
     Object.keys(localStorage).forEach(key => {
       if (key.startsWith('opex_')) {
         localStorage.removeItem(key);
@@ -291,6 +297,7 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
   };
 
   const handleSave = () => {
+    setPrices(digPrices);
     if (onClose) {
       onClose();
     } else {
@@ -985,6 +992,28 @@ const OPEX_form = ({ onClose, currentLanguage = 'fr' }) => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {activeTab === 11 && (
+            <div>
+              <h2 style={styles.sectionTitle}>💶 Prix unitaires — digestion anaérobie</h2>
+              <div style={getFormGridStyle()}>
+                {Object.entries(PRICE_LABELS).map(([k, [lab, unit]]) => (
+                  <InputField
+                    key={k}
+                    label={lab}
+                    unit={`[${unit}]`}
+                    value={digPrices[k]}
+                    onChange={(e) => setDigPrices({ ...digPrices, [k]: e.target.value === '' ? '' : Number(e.target.value) })}
+                  />
+                ))}
+              </div>
+              <div style={styles.buttonGroup}>
+                <button style={{ ...styles.button, ...styles.buttonReset }} onClick={() => setDigPrices({ ...PRICE_DEFAULTS })}>
+                  ↺ Valeurs par défaut
+                </button>
+              </div>
             </div>
           )}
         </div>

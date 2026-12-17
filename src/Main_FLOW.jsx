@@ -21,7 +21,6 @@ import DashboardWindow from './G_Graphiques/Dashboard/Dashboard';
 import GlobalReport from './D_BILAN_Rapports/GlobalReport';
 import OpexComparison from './C_Components/OpexComparison';
 import { construireProjet, lireProjet, appliquerGlobaux } from './H_SaveAndLoad/projet';
-import OpexPrices from './C_Components/OpexPrices';
 import { computeNode, defaultParams } from './A_Transverse_fonction/digbil/nodeModels';
 import { upResultsOf } from './A_Transverse_fonction/digbil/result';
 import { topoOrder, buildLines } from './A_Transverse_fonction/digbil/lines';
@@ -265,7 +264,6 @@ function Flow() {
 
   const [showOpexCmp, setShowOpexCmp] = useState(false);
   const [showLineNameModal, setShowLineNameModal] = useState(false);
-  const [showPrices, setShowPrices] = useState(false);
   const [calcStatus, setCalcStatus] = useState(null);
 
   // Calc. All : calcule tous les nodes sans les ouvrir, des sources vers les puits.
@@ -495,7 +493,6 @@ function Flow() {
             <button className="fit-btn" onClick={handleCalcAll} title="Calculer tous les nodes, des boues d'entrée à la déshydratation">⚙ Calc. All</button>
             <button className="fit-btn" onClick={() => setShowLineNameModal(true)} title="Nommer les lignes de process">🏷 Line Name</button>
             <button className="fit-btn" onClick={() => setShowOpexCmp(true)}>📊 OPEX par ligne</button>
-            <button className="fit-btn" onClick={() => setShowPrices(true)}>💶 Prix OPEX</button>
             <FitViewButton />
             <LockScrollButton />
             {calcStatus && (
@@ -512,6 +509,7 @@ function Flow() {
         <div style={{ flex: 1, overflowY: 'auto', minWidth: 0, height: '100%' }}>
           <DataFlowDisplay
             nodes={nodes}
+            edges={edges}
             currentLanguage={currentLanguage}
             onClose={() => setShowDataFlowDisplay(false)}
           />
@@ -587,7 +585,6 @@ function Flow() {
       })()}
 
       {showOpexCmp && <OpexComparison nodes={nodes} edges={edges} onClose={() => setShowOpexCmp(false)} />}
-      {showPrices && <OpexPrices onClose={() => setShowPrices(false)} />}
 
       {showRapportEditor && (
         <GlobalReport

@@ -35,7 +35,7 @@ Chaque page lit le résultat amont via `getUpstream(nodeData, nodeId)` (`C_Compo
 - **Plusieurs boues en parallèle dans une ligne** : un node `BOUE` par boue (pas de lien automatique depuis le dernier node), chacune vers son épaississement, puis le node **`MELANGE`** (N entrées → 1, somme des flux extensifs, `typeWeights` pondérés par MES, `Pfrac` additionné).
 - **Entrée d'un node** : lue en direct dans le résultat propre des nodes amont (`upResultsOf`, `producer === id source`), passée à la page dans `nodeData.upResults` ; repli sur l'ancien `nodeData.result` si l'amont n'est pas calculé.
 - **Pages** : onglets Design / OPEX / Rapport (`NodeShell` + `extraTabs`, `C_Components/nodeTabs.jsx`). Paramètres OPEX d'un node dans `inputData.opex`. Un nouveau node : l'ajouter à `NODE_LABELS`, `NODE_DEFAULTS`, `computeNode`, `OPEX_PARAMS`/`opexNode`, `componentMap`, `NODE_COLORS`, sidebar (10 langues) et `REPORT_LABELS`.
-- **OPEX** : en €/j. Prix unitaires dans localStorage `dig_opex_prices` (fenêtre « 💶 Prix OPEX »). Postes : électricité, chaleur du digesteur, vapeur d'hydrolyse, polymère, FeCl3, eau de dilution, évacuation du gâteau ; recette = CH4 produit. Valeurs par défaut = hypothèses d'ordre de grandeur, à valider.
+- **OPEX** : en €/j. Prix unitaires dans localStorage `dig_opex_prices` (menu « Open OPEX », onglet « Digestion anaérobie »). Postes : électricité, chaleur du digesteur, vapeur d'hydrolyse, polymère, FeCl3, eau de dilution, évacuation du gâteau ; recette = CH4 produit. Valeurs par défaut = hypothèses d'ordre de grandeur, à valider.
 - **Calc. All** (`handleCalcAll`, Main_FLOW) : calcule tous les nodes dans l'ordre topologique avec `inputData` ou les défauts, sans les ouvrir ; un node en boucle ou sans amont calculé est signalé dans le bandeau.
 - **« 📊 OPEX par ligne »** (`OpexComparison.jsx`) : une colonne par ligne (+ total), noms de ligne = `data.lineName`. Le rapport global (`GlobalReport.jsx`) regroupe les rapports par ligne et finit par ce tableau.
 
@@ -50,6 +50,11 @@ Chaque page lit le résultat amont via `getUpstream(nodeData, nodeId)` (`C_Compo
 
 - Un node `BOUE` ajouté démarre une nouvelle ligne **sous** les nodes existants (x = 0, y = max y + 100) ; les autres nodes se placent à droite du dernier node ajouté.
 - Nom d'une ligne = `data.lineName` de son premier node source (bouton « 🏷 Line Name » de `Main_FLOW`), lu par `buildLines` (`line.name`, `lineLabel(line)`). Enregistré avec les nodes dans le projet ; utilisé par le tableau OPEX par ligne et par le rapport global (couverture, bandeaux, synthèse). Les anciens fichiers avec `nomsLignes` sont migrés au chargement ; `dig_line_names` n'est plus utilisé.
+
+## Données combinées et prix OPEX (2026-12-17)
+
+- **« Show Combined Data »** (`C_Components/DataFlowDisplay.jsx`, modèle pur `digbil/matrix.js`) : matrice de 57 lignes du classeur 131002_My_DigBil (`MATRIX_ROWS`, numérotation et noms VBA conservés) pour chaque node calculé, une colonne par node regroupée par ligne, plus ses flux secondaires (centrat, entrée du digesteur, flux du mélange). `—` = ligne d'entrée du classeur non portée par le modèle (DBO, fractions de P, fibres/lipides/glucides/protides…). Les lignes « _h » reprennent les valeurs du flux affiché.
+- **Prix unitaires** : onglet « Digestion anaérobie » de « Open OPEX » (`OPEX.jsx`, enregistrés par « Enregistrer » dans `dig_opex_prices`). Le bouton « 💶 Prix OPEX » et `OpexPrices.jsx` n'existent plus.
 
 ## Projet : sauvegarde / chargement (2026-12-17)
 

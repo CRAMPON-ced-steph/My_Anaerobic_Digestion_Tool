@@ -74,7 +74,7 @@ const OpexComparison = ({ nodes, edges, onClose }) => {
         <div style={S.body}>
           <OpexComparisonTable nodes={nodes} edges={edges} />
           <div style={{ fontSize: 11, color: '#666', marginTop: 10 }}>
-            Une ligne = un ensemble de nodes reliés ; son nom se règle avec le bouton « 🏷 Line Name ». Lancer « ⚙ Calc. All » pour recalculer toutes les lignes avant de comparer ; les prix se règlent dans « 💶 Prix OPEX ».
+            Une ligne = un ensemble de nodes reliés ; son nom se règle avec le bouton « 🏷 Line Name ». Lancer « ⚙ Calc. All » pour recalculer toutes les lignes avant de comparer ; les prix se règlent dans « Open OPEX » (onglet Digestion anaérobie).
           </div>
         </div>
       </div>
