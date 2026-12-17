@@ -68,12 +68,6 @@ const CountryDropdown = ({ label, value, onChange, unit }) => {
     { value: 'OT', label: 'Other', ratio: 0 }
   ];
 
-  // Fonction pour obtenir le ratio à partir de la valeur sélectionnée
-  const getRatioFromValue = (selectedValue) => {
-    const country = countryOptions.find(country => country.value === selectedValue);
-    return country ? country.ratio : 0;
-  };
-
   return (
     <div style={{ display: 'flex', alignItems: 'center' }}>
       <label style={{ color: 'black', width: '300px' }}>

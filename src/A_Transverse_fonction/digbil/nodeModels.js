@@ -34,9 +34,6 @@ export const NODE_DEFAULTS = {
 
 export const defaultParams = (label) => JSON.parse(JSON.stringify(NODE_DEFAULTS[label] || {}));
 
-const KNOWN = new Set(NODE_LABELS);
-export const isSludgeNode = (label) => KNOWN.has(label);
-
 /**
  * Calcule un node.
  * @param {string} label  label du node

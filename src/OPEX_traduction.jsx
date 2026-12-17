@@ -973,11 +973,6 @@ const translations = {
 };
 
 /**
- * Supported language codes
- */
-export const SUPPORTED_LANGUAGES = ['fr', 'en', 'es', 'de', 'it', 'pt', 'zh', 'ja', 'ru', 'ar'];
-
-/**
  * Get OPEX translations for a specific language code
  * @param {string} languageCode - The language code (fr, en, es, de, it, pt, zh, ja, ru, ar)
  * @returns {object} Translation object for the specified language
@@ -1006,82 +1001,6 @@ export const getTranslatedParameter = (parameter, languageCode = 'en') => {
   
   const t = getOPEXTranslations(languageCode);
   return t[parameter] || parameter;
-};
-
-/**
- * Check if a language is supported
- * @param {string} languageCode - The language code to check
- * @returns {boolean} True if language is supported
- */
-export const isLanguageSupported = (languageCode) => {
-  return SUPPORTED_LANGUAGES.includes(languageCode?.toLowerCase?.());
-};
-
-/**
- * Get all available translations for a specific parameter
- * @param {string} parameter - The parameter key
- * @returns {object} Object with all language translations for the parameter
- */
-export const getAllTranslationsForParameter = (parameter) => {
-  const result = {};
-  SUPPORTED_LANGUAGES.forEach(lang => {
-    const t = getOPEXTranslations(lang);
-    result[lang] = t[parameter] || parameter;
-  });
-  return result;
-};
-
-/**
- * Get the default language fallback
- * @returns {string} Default language code
- */
-export const getDefaultLanguage = () => 'en';
-
-/**
- * Format a translated string with parameters
- * @param {string} translationKey - The translation key
- * @param {string} languageCode - The language code
- * @param {object} params - Parameters to substitute in the translation
- * @returns {string} Formatted translated string
- */
-export const formatTranslation = (translationKey, languageCode, params = {}) => {
-  let translation = getTranslatedParameter(translationKey, languageCode);
-  
-  // Simple parameter substitution for {key} patterns
-  Object.keys(params).forEach(key => {
-    const pattern = new RegExp(`\\{${key}\\}`, 'g');
-    translation = translation.replace(pattern, params[key]);
-  });
-  
-  return translation;
-};
-
-/**
- * Validate translation completeness for a language
- * @param {string} languageCode - Language code to validate
- * @returns {object} Validation result with missing keys
- */
-export const validateTranslations = (languageCode) => {
-  const baseTranslations = translations.en; // Use English as reference
-  const targetTranslations = translations[languageCode];
-  
-  if (!targetTranslations) {
-    return {
-      isComplete: false,
-      missingKeys: Object.keys(baseTranslations),
-      completeness: 0
-    };
-  }
-  
-  const baseKeys = Object.keys(baseTranslations);
-  const targetKeys = Object.keys(targetTranslations);
-  const missingKeys = baseKeys.filter(key => !targetKeys.includes(key));
-  
-  return {
-    isComplete: missingKeys.length === 0,
-    missingKeys,
-    completeness: ((baseKeys.length - missingKeys.length) / baseKeys.length) * 100
-  };
 };
 
 // Export the main translations object as default

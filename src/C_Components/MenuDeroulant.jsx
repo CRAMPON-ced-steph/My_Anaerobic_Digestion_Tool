@@ -16,10 +16,8 @@ const COLORS = {
 
 function DropdownMenu({
   showDataFlowDisplay,
-  showGraph,
   showOPEX,
   onToggleDataFlow,
-  onToggleGraph,
   onShowDashboard,
   onToggleOPEX,
   onSaveProject,
@@ -259,7 +257,7 @@ function DropdownMenu({
           animation: 'slideDown 0.3s ease-out',
         }}>
           {/* Section des actions principales */}
-          {menuItems.map((item, index) => (
+          {menuItems.map((item) => (
             <button
               key={item.id}
               onClick={() => handleItemClick(item.onClick)}

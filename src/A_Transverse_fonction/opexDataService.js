@@ -98,7 +98,7 @@ export const writeDefaultsToStorage = () => {
       }
     } else {
       // Repair corrupted JSON
-      try { JSON.parse(existing); } catch (e) {
+      try { JSON.parse(existing); } catch {
         console.warn(`Invalid JSON for ${storageKey}, reinitializing...`);
         localStorage.setItem(storageKey, JSON.stringify(value));
       }
@@ -112,7 +112,7 @@ export const loadFromStorage = () => {
   Object.keys(DEFAULT_OPEX_DATA).forEach(key => {
     const stored = localStorage.getItem(`opex_${key}`);
     if (stored && stored !== 'null' && stored !== 'undefined') {
-      try { result[key] = JSON.parse(stored); } catch (e) { /* keep default */ }
+      try { result[key] = JSON.parse(stored); } catch { /* keep default */ }
     }
   });
   return result;
@@ -121,8 +121,6 @@ export const loadFromStorage = () => {
 // --- Service singleton ---
 // Starts with real defaults so calculations work immediately, before any async init.
 let opexData = { ...DEFAULT_OPEX_DATA };
-
-export const getOpexData = () => opexData;
 
 export const updateOpexData = (newData) => {
   opexData = { ...opexData, ...newData };

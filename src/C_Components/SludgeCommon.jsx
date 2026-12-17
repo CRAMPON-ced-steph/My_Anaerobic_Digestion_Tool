@@ -97,17 +97,6 @@ export const NumField = ({ label, value, onChange, unit, step = 'any', min }) =>
   );
 };
 
-export const SelectField = ({ label, value, onChange, options }) => (
-  <label style={S.lab}>
-    <span>{label}</span>
-    <select style={S.inp} value={value} onChange={(e) => onChange(e.target.value)}>
-      {options.map((o) => (typeof o === 'string'
-        ? <option key={o} value={o}>{o}</option>
-        : <option key={o.value} value={o.value}>{o.label}</option>))}
-    </select>
-  </label>
-);
-
 export const CheckField = ({ label, value, onChange }) => (
   <label style={{ ...S.lab, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
     <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} />

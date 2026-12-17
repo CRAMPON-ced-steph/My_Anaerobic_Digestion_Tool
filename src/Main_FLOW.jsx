@@ -15,7 +15,6 @@ import {
 
 import Sidebar from './C_Components/SidebarV1';
 import OPEX_form from './OPEX';
-import LinearGraph from './G_Graphiques/Combustion_diagramme/LinearGraph';
 import DataFlowDisplay from './C_Components/DataFlowDisplay';
 import DashboardWindow from './G_Graphiques/Dashboard/Dashboard';
 import GlobalReport from './D_BILAN_Rapports/GlobalReport';
@@ -79,7 +78,6 @@ function Flow() {
     return () => clearTimeout(id);
   }, [nodes.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [showDataFlowDisplay, setShowDataFlowDisplay] = useState(false);
-  const [showGraph, setShowGraph] = useState(false);
   const [showOPEX, setShowOPEX] = useState(false);
   const [showDashboard, setShowDashboard] = useState(false);
   const [isEraserActive, setIsEraserActive] = useState(false);
@@ -446,10 +444,8 @@ function Flow() {
       
       <DropdownMenu
         showDataFlowDisplay={showDataFlowDisplay}
-        showGraph={showGraph}
         showOPEX={showOPEX}
         onToggleDataFlow={() => setShowDataFlowDisplay(!showDataFlowDisplay)}
-        onToggleGraph={() => setShowGraph(!showGraph)}
         onShowDashboard={() => setShowDashboard(true)}
         onToggleOPEX={toggleOPEX}
         onSaveProject={handleSaveProject}
@@ -524,13 +520,6 @@ function Flow() {
             onClose={() => setShowDataFlowDisplay(false)}
           />
         </div>
-      )}
-      
-      {showGraph && (
-        <LinearGraph
-          currentLanguage={currentLanguage}
-          onClose={() => setShowGraph(false)}
-        />
       )}
       
       {renderParameterTab()}

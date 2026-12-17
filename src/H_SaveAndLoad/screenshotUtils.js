@@ -89,7 +89,7 @@ export const captureScreenshot = async (options = {}) => {
  * @returns {Promise<string>} URL de données de l'image
  */
 const captureWithHtml2Canvas = async (config) => {
-  const { targetElement, width, height } = config;
+  const { width, height } = config;
   
   const html2canvasModule = await import('html2canvas');
   const html2canvas = html2canvasModule.default;
@@ -149,29 +149,6 @@ const captureWithHtmlToImage = async (config) => {
  */
 export const takeScreenshot = (filename) => {
   return captureScreenshot({ filename });
-};
-
-/**
- * Fonction de convenance pour capturer un élément spécifique
- * @param {HTMLElement} element - Élément à capturer
- * @param {string} filename - Nom du fichier (optionnel)
- */
-export const captureElement = (element, filename) => {
-  return captureScreenshot({ 
-    targetElement: element, 
-    filename 
-  });
-};
-
-/**
- * Fonction de convenance pour capturer la zone visible
- * @param {string} filename - Nom du fichier (optionnel)
- */
-export const captureViewport = (filename) => {
-  return captureScreenshot({
-    targetElement: document.documentElement,
-    filename
-  });
 };
 
 // Export par défaut de la fonction principale

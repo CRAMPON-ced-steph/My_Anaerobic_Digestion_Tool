@@ -6,7 +6,7 @@ import { computeNode, NODE_DEFAULTS } from '../A_Transverse_fonction/digbil/node
 import { makeTabs } from './nodeTabs';
 import { tr } from '../A_Transverse_fonction/digbil/i18n';
 
-const DigesterPage = ({ type, label, title, nodeData, nodeId, onSendData, onGoBack }) => {
+const DigesterPage = ({ label, title, nodeData, nodeId, onSendData, onGoBack }) => {
   const up = getUpstream(nodeData, nodeId);
   const [p, set, setP] = useParams(nodeData, NODE_DEFAULTS[label]);
 
